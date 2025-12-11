@@ -20,6 +20,7 @@ import { useZoomPan } from './hooks/useZoomPan';
 import { useLaserPointer } from './hooks/useLaserPointer';
 import { useReactions } from './hooks/useReactions';
 import { useVideoAudio } from './hooks/useVideoAudio';
+import { useMessageRouter } from './hooks/useMessageRouter';
 import { useWebRTCContext } from './contexts/WebRTCContext';
 import { useWhiteboardContext } from './contexts/WhiteboardContext';
 
@@ -178,90 +179,45 @@ function AppContent() {
     [sendCursorPosition]
   );
 
-  // Handle incoming data messages
-  useEffect(() => {
-    onDataReceived((fromPeerId, data) => {
-      try {
-        const parsedData: WhiteboardMessage = data as WhiteboardMessage;
+  // Handle incoming data messages with declarative routing
+  const messageRoutes = useMemo(
+    () => ({
+      [WhiteboardMessageType.FILE_AVAILABLE]: handleFileMessage,
+      [WhiteboardMessageType.CURSOR_MOVE]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCursorMove(msg),
+      [WhiteboardMessageType.SCREEN_SHARE_START]: (_fromPeerId: string, msg: WhiteboardMessage) => handleScreenShareStart(msg),
+      [WhiteboardMessageType.SCREEN_SHARE_STOP]: (_fromPeerId: string, msg: WhiteboardMessage) => handleScreenShareStop(msg),
+      [WhiteboardMessageType.LASER_POINTER]: (_fromPeerId: string, msg: WhiteboardMessage) => handleLaserMessage(msg),
+      [WhiteboardMessageType.REACTION]: (_fromPeerId: string, msg: WhiteboardMessage) => handleReactionMessage(msg),
+      [WhiteboardMessageType.CALL_REQUEST]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallRequest(msg),
+      [WhiteboardMessageType.CALL_ACCEPT]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallAccept(msg),
+      [WhiteboardMessageType.CALL_REJECT]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallReject(msg),
+      [WhiteboardMessageType.CALL_END]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallEnd(msg),
+      [WhiteboardMessageType.DRAW]: (_fromPeerId: string, msg: WhiteboardMessage) => {
+        const drawMsg = msg as any;
+        addShape(drawMsg.shape, drawMsg.shape.createdBy);
+      },
+      [WhiteboardMessageType.UNDO_REDO_POINTER_UPDATE]: (_fromPeerId: string, msg: WhiteboardMessage) => {
+        const undoRedoMsg = msg as any;
+        updatePointer(undoRedoMsg.targetPeerId, undoRedoMsg.newHistoryPointer);
+      },
+    }),
+    [
+      handleFileMessage,
+      handleCursorMove,
+      handleScreenShareStart,
+      handleScreenShareStop,
+      handleLaserMessage,
+      handleReactionMessage,
+      handleCallRequest,
+      handleCallAccept,
+      handleCallReject,
+      handleCallEnd,
+      addShape,
+      updatePointer,
+    ]
+  );
 
-        // Handle file sharing messages
-        if (parsedData.type === WhiteboardMessageType.FILE_AVAILABLE) {
-          handleFileMessage(fromPeerId, parsedData);
-          return;
-        }
-
-        // Handle cursor messages
-        if (parsedData.type === WhiteboardMessageType.CURSOR_MOVE) {
-          handleCursorMove(parsedData);
-          return;
-        }
-
-        // Handle screen share messages
-        if (parsedData.type === WhiteboardMessageType.SCREEN_SHARE_START) {
-          handleScreenShareStart(parsedData);
-          return;
-        }
-
-        if (parsedData.type === WhiteboardMessageType.SCREEN_SHARE_STOP) {
-          handleScreenShareStop(parsedData);
-          return;
-        }
-
-        // Handle laser pointer
-        if (parsedData.type === WhiteboardMessageType.LASER_POINTER) {
-          handleLaserMessage(parsedData);
-          return;
-        }
-
-        // Handle reactions
-        if (parsedData.type === WhiteboardMessageType.REACTION) {
-          handleReactionMessage(parsedData);
-          return;
-        }
-
-        // Handle call messages
-        if (parsedData.type === WhiteboardMessageType.CALL_REQUEST) {
-          handleCallRequest(parsedData);
-          return;
-        }
-        if (parsedData.type === WhiteboardMessageType.CALL_ACCEPT) {
-          handleCallAccept(parsedData);
-          return;
-        }
-        if (parsedData.type === WhiteboardMessageType.CALL_REJECT) {
-          handleCallReject(parsedData);
-          return;
-        }
-        if (parsedData.type === WhiteboardMessageType.CALL_END) {
-          handleCallEnd(parsedData);
-          return;
-        }
-
-        // Handle whiteboard messages
-        if (parsedData.type === WhiteboardMessageType.DRAW) {
-          addShape(parsedData.shape, parsedData.shape.createdBy);
-        } else if (parsedData.type === WhiteboardMessageType.UNDO_REDO_POINTER_UPDATE) {
-          updatePointer(parsedData.targetPeerId, parsedData.newHistoryPointer);
-        }
-      } catch (error) {
-        console.error('[App] Failed to parse received data:', error);
-      }
-    });
-  }, [
-    onDataReceived,
-    addShape,
-    updatePointer,
-    handleFileMessage,
-    handleCursorMove,
-    handleScreenShareStart,
-    handleScreenShareStop,
-    handleLaserMessage,
-    handleReactionMessage,
-    handleCallRequest,
-    handleCallAccept,
-    handleCallReject,
-    handleCallEnd,
-  ]);
+  useMessageRouter({ onDataReceived, routes: messageRoutes });
 
   const handleDrawing = (shape: Shape) => {
     // Add local drawing to history
