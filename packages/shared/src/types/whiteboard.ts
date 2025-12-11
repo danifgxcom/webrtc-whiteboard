@@ -11,6 +11,10 @@ export enum DrawingTool {
   ELLIPSE_FILLED = 'ellipse-filled',
   TEXT = 'text',
   SELECT = 'select',
+  // New brush types
+  SPRAY = 'spray',
+  CALLIGRAPHY = 'calligraphy',
+  MARKER = 'marker',
 }
 
 /**
@@ -45,10 +49,10 @@ export interface BaseShape {
 }
 
 /**
- * Path shape (for pen and eraser)
+ * Path shape (for pen, eraser, and brush tools)
  */
 export interface PathShape extends BaseShape {
-  type: DrawingTool.PEN | DrawingTool.ERASER;
+  type: DrawingTool.PEN | DrawingTool.ERASER | DrawingTool.SPRAY | DrawingTool.CALLIGRAPHY | DrawingTool.MARKER;
   points: number[]; // Changed from Point[] to number[] for Konva compatibility
 }
 

@@ -72,6 +72,31 @@ export function Toolbar({
           </button>
         </div>
 
+        <h4 style={{ marginTop: '10px', marginBottom: '5px', fontSize: '12px' }}>Brushes</h4>
+        <div className="tool-buttons-grid">
+          <button
+            className={`tool-btn ${selectedTool === DrawingTool.MARKER ? 'active' : ''}`}
+            onClick={() => onToolChange(DrawingTool.MARKER)}
+            title="Marker (Semi-transparent)"
+          >
+            🖍️
+          </button>
+          <button
+            className={`tool-btn ${selectedTool === DrawingTool.SPRAY ? 'active' : ''}`}
+            onClick={() => onToolChange(DrawingTool.SPRAY)}
+            title="Spray / Airbrush"
+          >
+            💨
+          </button>
+          <button
+            className={`tool-btn ${selectedTool === DrawingTool.CALLIGRAPHY ? 'active' : ''}`}
+            onClick={() => onToolChange(DrawingTool.CALLIGRAPHY)}
+            title="Calligraphy Pen"
+          >
+            🖋️
+          </button>
+        </div>
+
         {/* Font selector appears right below TEXT button */}
         {selectedTool === DrawingTool.TEXT && onFontFamilyChange && (
           <div style={{ marginTop: '0.5rem' }}>

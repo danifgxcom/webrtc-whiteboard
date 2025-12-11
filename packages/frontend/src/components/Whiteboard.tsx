@@ -279,6 +279,67 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
       );
     }
 
+    if (shape.type === DrawingTool.MARKER) {
+      return (
+        <Line
+          key={key}
+          points={shape.points}
+          stroke={shape.style.color}
+          strokeWidth={shape.style.lineWidth * 1.5}
+          tension={0.5}
+          lineCap="round"
+          lineJoin="round"
+          opacity={0.6}
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.CALLIGRAPHY) {
+      return (
+        <Line
+          key={key}
+          points={shape.points}
+          stroke={shape.style.color}
+          strokeWidth={shape.style.lineWidth * 2}
+          tension={0.3}
+          lineCap="square"
+          lineJoin="miter"
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.SPRAY) {
+      // Generate spray particles along the path
+      const particles: JSX.Element[] = [];
+      const points = shape.points;
+
+      for (let i = 0; i < points.length - 1; i += 2) {
+        const x = points[i];
+        const y = points[i + 1];
+
+        // Create multiple particles around each point
+        const particleCount = 5;
+        for (let j = 0; j < particleCount; j++) {
+          const offsetX = (Math.random() - 0.5) * shape.style.lineWidth * 2;
+          const offsetY = (Math.random() - 0.5) * shape.style.lineWidth * 2;
+          const size = Math.random() * 2 + 0.5;
+
+          particles.push(
+            <Circle
+              key={`${key}-particle-${i}-${j}`}
+              x={x + offsetX}
+              y={y + offsetY}
+              radius={size}
+              fill={shape.style.color}
+              opacity={0.3 + Math.random() * 0.4}
+            />
+          );
+        }
+      }
+
+      return <>{particles}</>;
+    }
+
     if (shape.type === DrawingTool.LINE) {
       return (
         <Line
