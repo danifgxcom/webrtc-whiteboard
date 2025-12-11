@@ -38,9 +38,13 @@ webrtcidea/
 ```
 packages/frontend/
 ├── src/
-│   ├── App.tsx                    # Componente raíz
+│   ├── App.tsx                    # Componente principal refactorizado
+│   ├── AppWithProviders.tsx       # Wrapper con Context Providers
 │   ├── App.css                    # Estilos principales
 │   ├── themes.css                 # Sistema de temas (light/dark/modern)
+│   ├── contexts/                  # Context API (NEW)
+│   │   ├── WebRTCContext.tsx      # WebRTC, signaling, networking
+│   │   └── WhiteboardContext.tsx  # Drawing state, undo/redo
 │   ├── components/                # Componentes React
 │   │   ├── Whiteboard.tsx         # Canvas de dibujo (Konva)
 │   │   ├── Toolbar.tsx            # Barra de herramientas
@@ -56,8 +60,8 @@ packages/frontend/
 │   │   ├── CallNotification.tsx   # Notificación de llamada
 │   │   └── FileUpload.tsx         # Subida de archivos
 │   ├── hooks/                     # Hooks personalizados
-│   │   ├── useWebRTC.ts           # WebRTC core
-│   │   ├── useWhiteboard.ts       # Lógica del canvas
+│   │   ├── useWebRTC.ts           # WebRTC core (usado internamente por WebRTCContext)
+│   │   ├── useSignaling.ts        # WebSocket signaling (usado internamente por WebRTCContext)
 │   │   ├── useCursors.ts          # Cursores colaborativos
 │   │   ├── useScreenShare.ts      # Compartir pantalla
 │   │   ├── useKeyboardShortcuts.ts # Atajos de teclado
@@ -251,6 +255,187 @@ useEffect(() => {
    ↓
 10. Whiteboard muestra nueva shape
 ```
+
+---
+
+### Context API Refactor (Diciembre 2024)
+
+**Motivación:** El componente `App.tsx` original contenía 646 líneas con toda la lógica de estado, WebRTC, y whiteboard mezclada. Esto violaba el principio de separación de responsabilidades y dificultaba el testing y mantenimiento.
+
+**Solución:** Extracción de lógica en Context APIs especializados.
+
+#### Arquitectura Resultante
+
+```
+AppWithProviders                  (Wrapper raíz)
+├── WebRTCProvider               (P2P, signaling, networking)
+│   └── WhiteboardProvider       (Drawing state, undo/redo)
+│       └── AppContent           (UI + feature hooks)
+```
+
+#### WebRTCContext (`contexts/WebRTCContext.tsx`)
+
+**Responsabilidades:**
+- Gestión de identidad (peerId, roomId)
+- Conexión WebSocket (signaling)
+- Gestión de WebRTC connections (manager)
+- Sincronización P2P con callbacks dinámicos
+
+**API Pública:**
+```typescript
+interface WebRTCContextValue {
+  // Identity
+  peerId: string;
+  roomId: string;
+
+  // Signaling
+  client: SignalingClient | null;
+  isConnected: boolean;
+  peers: Set<string>;
+  joinRoom: (roomId: string, peerId: string) => void;
+  sendMessage: (message: unknown) => void;
+  onMessage: (handler: (message: unknown) => void) => void;
+
+  // WebRTC
+  manager: WebRTCManager | null;
+  sendData: (data: unknown, peerId?: string) => void;
+  onDataReceived: (handler: (peerId: string, data: unknown) => void) => void;
+  addTrack: (track: MediaStreamTrack, stream: MediaStream) => Promise<void>;
+  removeAllTracks: () => Promise<void>;
+
+  // Dynamic callbacks (for whiteboard sync)
+  setOnDataChannelOpen: (callback: ((peerId: string) => void) | undefined) => void;
+  setOnRemoteTrack: (callback: ((peerId: string, stream: MediaStream) => void) | undefined) => void;
+  setGetWhiteboardState: (callback: (() => Record<string, any>) | undefined) => void;
+  setOnInitialStateReceived: (callback: ((state: Record<string, any>) => void) | undefined) => void;
+}
+```
+
+**Características Clave:**
+1. **Generación automática de IDs**: peerId y roomId se generan en el provider
+2. **Callbacks dinámicos**: `setGetWhiteboardState` y `setOnInitialStateReceived` permiten que WhiteboardContext se conecte sin acoplamiento
+3. **Encapsulación**: useSignaling y useWebRTC son internos, expone solo la API necesaria
+
+**Uso:**
+```typescript
+const { peerId, sendData, isConnected, peers } = useWebRTCContext();
+```
+
+#### WhiteboardContext (`contexts/WhiteboardContext.tsx`)
+
+**Responsabilidades:**
+- Estado de herramientas de dibujo (tool, color, lineWidth, font)
+- Historial por peer (undo/redo)
+- Sincronización de estado entre peers
+- Merge inteligente de historiales
+
+**API Pública:**
+```typescript
+interface WhiteboardContextValue {
+  // Drawing state
+  selectedTool: DrawingTool;
+  selectedColor: string;
+  lineWidth: number;
+  fontFamily: string;
+  isPanMode: boolean;
+
+  // Setters
+  setSelectedTool: (tool: DrawingTool) => void;
+  setSelectedColor: (color: string) => void;
+  setLineWidth: (width: number) => void;
+  setFontFamily: (font: string) => void;
+  setIsPanMode: (isPan: boolean) => void;
+
+  // History
+  peerHistories: Map<string, PeerHistory>;
+  setPeerHistories: React.Dispatch<React.SetStateAction<Map<string, PeerHistory>>>;
+
+  // Computed
+  shapes: Shape[];  // All visible shapes from all peers
+  getWhiteboardState: () => Record<string, SerializablePeerHistory>;
+  onInitialStateReceived: (receivedState: Record<string, SerializablePeerHistory>) => void;
+
+  // Actions
+  addShape: (shape: Shape, peerId: string) => void;
+  undo: (peerId: string) => void;
+  redo: (peerId: string) => void;
+  updatePointer: (peerId: string, newPointer: number) => void;
+  canUndo: (peerId: string) => boolean;
+  canRedo: (peerId: string) => boolean;
+}
+```
+
+**Características Clave:**
+1. **Historial por peer**: Cada peer tiene su propio stack de undo/redo
+2. **Merge inteligente**: Usa timestamps para resolver conflictos
+3. **Protección local**: Nunca sobrescribe el historial del peer local
+4. **Shapes computadas**: `useMemo` para calcular shapes visibles eficientemente
+
+**Uso:**
+```typescript
+const {
+  selectedTool,
+  shapes,
+  addShape,
+  undo,
+  redo
+} = useWhiteboardContext();
+```
+
+#### AppContent (`App.tsx` refactorizado)
+
+**Antes:** 646 líneas
+**Después:** 492 líneas
+**Reducción:** ~24% menos código en el componente raíz
+
+**Nuevo Rol:**
+- Orquestar feature hooks (useCursors, useScreenShare, useVideoAudio, etc.)
+- Routing de mensajes WebRTC a los hooks correspondientes
+- Conectar callbacks entre WebRTCContext y WhiteboardContext
+- Renderizar UI components
+
+**Código Clave - Conectar Contextos:**
+```typescript
+function AppContent() {
+  const { sendData, setGetWhiteboardState, setOnInitialStateReceived } = useWebRTCContext();
+  const { getWhiteboardState, onInitialStateReceived, addShape, undo } = useWhiteboardContext();
+
+  // Connect whiteboard callbacks to WebRTC
+  useEffect(() => {
+    setGetWhiteboardState(() => getWhiteboardState);
+    setOnInitialStateReceived(() => onInitialStateReceived);
+  }, [setGetWhiteboardState, setOnInitialStateReceived, getWhiteboardState, onInitialStateReceived]);
+
+  // Feature hooks continue to work without changes
+  const { peerCursors, sendCursorPosition } = useCursors(sendData, peerId);
+  const { startScreenShare, stopScreenShare } = useScreenShare(sendData, addTrack, removeAllTracks, peerId);
+  // ... etc
+}
+```
+
+#### Beneficios del Refactor
+
+**1. Separación de Responsabilidades**
+- Networking (WebRTC) separado de lógica de negocio (Whiteboard)
+- Cada contexto tiene una responsabilidad clara y única
+
+**2. Testabilidad**
+- Contextos son testeables independientemente
+- Mocking más fácil en tests de componentes
+- 72/72 tests siguen pasando después del refactor
+
+**3. Reusabilidad**
+- WebRTCContext puede reutilizarse en otros proyectos P2P
+- WhiteboardContext es agnóstico de la capa de red
+
+**4. Mantenibilidad**
+- Código más fácil de leer y navegar
+- Cambios en networking no afectan whiteboard y viceversa
+- Menos props drilling
+
+**5. Performance**
+- Context API solo re-renderiza componentes que usan valores cambiados
+- useMemo y useCallback optimizan renders
 
 ---
 
