@@ -1,4 +1,5 @@
 import { DrawingTool } from '@whiteboard/shared';
+import { AdvancedColorPicker } from './AdvancedColorPicker';
 
 export interface ToolbarProps {
   selectedTool: DrawingTool;
@@ -17,7 +18,6 @@ export interface ToolbarProps {
   canRedo: boolean;
 }
 
-const COLORS = ['#000000', '#FFFFFF', '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF'];
 const LINE_WIDTHS = [2, 5, 10, 15];
 const FONTS = ['Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Comic Sans MS'];
 
@@ -128,20 +128,7 @@ export function Toolbar({
 
       <div className="toolbar-section">
         <h3>Color</h3>
-        <div className="color-grid">
-          {COLORS.map((color) => (
-            <button
-              key={color}
-              className={`color-button ${selectedColor === color ? 'active' : ''}`}
-              style={{
-                backgroundColor: color,
-                border: color === '#FFFFFF' ? '2px solid #ccc' : '2px solid transparent'
-              }}
-              onClick={() => onColorChange(color)}
-              title={color}
-            />
-          ))}
-        </div>
+        <AdvancedColorPicker selectedColor={selectedColor} onColorChange={onColorChange} />
       </div>
 
       <div className="toolbar-section">
