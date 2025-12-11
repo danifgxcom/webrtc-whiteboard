@@ -1,0 +1,162 @@
+/* ==========================================
+   SISTEMA DE TEMAS - CSS VARIABLES
+   ========================================== */
+
+/* TEMA LIGHT (Default) */
+:root[data-theme="light"],
+:root {
+  /* Colores primarios */
+  --primary: #5B5FC7;
+  --primary-hover: #4B4FB7;
+  --primary-light: #E8E9F9;
+
+  /* Colores de fondo */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F5F5F7;
+  --bg-tertiary: #FAFAFA;
+  --bg-header: #FFFFFF;
+  --bg-sidebar: #F5F5F7;
+  --bg-canvas: #FAFAFA;
+
+  /* Colores de superficie (cards, modals) */
+  --surface: #FFFFFF;
+  --surface-hover: #F9F9FB;
+  --surface-active: #F0F0F5;
+
+  /* Colores de texto */
+  --text-primary: #1F1F1F;
+  --text-secondary: #616161;
+  --text-tertiary: #8E8E93;
+  --text-on-primary: #FFFFFF;
+
+  /* Colores de borde */
+  --border-color: #E0E0E0;
+  --border-hover: #C4C4C4;
+  --border-active: #5B5FC7;
+
+  /* Colores de acento */
+  --accent-success: #34C759;
+  --accent-warning: #FF9500;
+  --accent-error: #FF3B30;
+  --accent-info: #007AFF;
+
+  /* Sombras modernas */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+  /* Espaciado */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* Radios de borde */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Transiciones */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* TEMA DARK */
+:root[data-theme="dark"] {
+  /* Colores primarios */
+  --primary: #7B7FE8;
+  --primary-hover: #9B9FFF;
+  --primary-light: #2D2F4A;
+
+  /* Colores de fondo */
+  --bg-primary: #1E1E1E;
+  --bg-secondary: #252526;
+  --bg-tertiary: #2D2D30;
+  --bg-header: #252526;
+  --bg-sidebar: #252526;
+  --bg-canvas: #1E1E1E;
+
+  /* Colores de superficie */
+  --surface: #2D2D30;
+  --surface-hover: #383838;
+  --surface-active: #404040;
+
+  /* Colores de texto */
+  --text-primary: #FFFFFF;
+  --text-secondary: #CCCCCC;
+  --text-tertiary: #8E8E93;
+  --text-on-primary: #FFFFFF;
+
+  /* Colores de borde */
+  --border-color: #3E3E42;
+  --border-hover: #5A5A5E;
+  --border-active: #7B7FE8;
+
+  /* Colores de acento */
+  --accent-success: #4CD964;
+  --accent-warning: #FFB340;
+  --accent-error: #FF6B6B;
+  --accent-info: #5AC8FA;
+
+  /* Sombras para dark mode */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.5);
+}
+
+/* TEMA MODERN (Microsoft Teams inspired) */
+:root[data-theme="modern"] {
+  /* Colores primarios - Teams purple */
+  --primary: #6264A7;
+  --primary-hover: #464775;
+  --primary-light: #E5E5F1;
+
+  /* Colores de fondo - Teams style */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F3F2F1;
+  --bg-tertiary: #FAF9F8;
+  --bg-header: #FFFFFF;
+  --bg-sidebar: #F3F2F1;
+  --bg-canvas: #FAFAFA;
+
+  /* Colores de superficie */
+  --surface: #FFFFFF;
+  --surface-hover: #F8F8F8;
+  --surface-active: #EDEBE9;
+
+  /* Colores de texto - Teams typography */
+  --text-primary: #252423;
+  --text-secondary: #605E5C;
+  --text-tertiary: #8A8886;
+  --text-on-primary: #FFFFFF;
+
+  /* Colores de borde */
+  --border-color: #EDEBE9;
+  --border-hover: #D2D0CE;
+  --border-active: #6264A7;
+
+  /* Colores de acento - Teams accent colors */
+  --accent-success: #13A10E;
+  --accent-warning: #FFB900;
+  --accent-error: #D13438;
+  --accent-info: #0078D4;
+
+  /* Sombras Fluent Design */
+  --shadow-sm: 0 1.6px 3.6px 0 rgba(0, 0, 0, 0.132), 0 0.3px 0.9px 0 rgba(0, 0, 0, 0.108);
+  --shadow-md: 0 3.2px 7.2px 0 rgba(0, 0, 0, 0.132), 0 0.6px 1.8px 0 rgba(0, 0, 0, 0.108);
+  --shadow-lg: 0 6.4px 14.4px 0 rgba(0, 0, 0, 0.132), 0 1.2px 3.6px 0 rgba(0, 0, 0, 0.108);
+  --shadow-xl: 0 25.6px 57.6px 0 rgba(0, 0, 0, 0.22), 0 4.8px 14.4px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Utilidades de tema */
+.theme-transition {
+  transition: background-color var(--transition-base),
+              color var(--transition-base),
+              border-color var(--transition-base);
+}

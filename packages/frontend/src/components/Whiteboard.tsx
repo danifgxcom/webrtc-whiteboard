@@ -1,0 +1,469 @@
+import { useRef, useState, forwardRef, useImperativeHandle } from 'react';
+import { Stage, Layer, Line, Rect, Ellipse, Text, Circle, Group } from 'react-konva';
+import { DrawingTool, Shape } from '@whiteboard/shared';
+import Konva from 'konva';
+import { PeerCursor } from '../hooks/useCursors';
+import { ZoomPanState } from '../hooks/useZoomPan';
+import { LaserPointer } from '../hooks/useLaserPointer';
+
+export interface WhiteboardProps {
+  width: number;
+  height: number;
+  tool: DrawingTool;
+  color: string;
+  lineWidth: number;
+  fontFamily: string;
+  onDrawing?: (shape: Shape) => void;
+  currentDrawings: Shape[];
+  localPeerId: string;
+  peerCursors?: Map<string, PeerCursor>;
+  onCursorMove?: (x: number, y: number, visible: boolean) => void;
+  isPanMode?: boolean;
+  zoomTransform?: ZoomPanState;
+  onWheel?: (e: Konva.KonvaEventObject<WheelEvent>) => void;
+  onPanStart?: (x: number, y: number) => void;
+  onPanMove?: (x: number, y: number) => void;
+  onPanEnd?: () => void;
+  peerLasers?: Map<string, LaserPointer>;
+  onLaserPointer?: (x: number, y: number) => void;
+}
+
+export interface WhiteboardRef {
+  exportImage: () => void;
+}
+
+export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
+  width,
+  height,
+  tool,
+  color,
+  lineWidth,
+  fontFamily,
+  onDrawing,
+  currentDrawings,
+  localPeerId,
+  peerCursors = new Map(),
+  onCursorMove,
+  isPanMode = false,
+  zoomTransform,
+  onWheel,
+  onPanStart,
+  onPanMove,
+  onPanEnd,
+  peerLasers = new Map(),
+  onLaserPointer,
+}, ref) => {
+  const isDrawing = useRef(false);
+  const [currentShape, setCurrentShape] = useState<Shape | null>(null);
+  const stageRef = useRef<Konva.Stage>(null);
+
+  useImperativeHandle(ref, () => ({
+    exportImage: () => {
+      const stage = stageRef.current;
+      if (!stage) return;
+
+      const dataURL = stage.toDataURL({ pixelRatio: 2 });
+      const link = document.createElement('a');
+      link.download = `whiteboard-${Date.now()}.png`;
+      link.href = dataURL;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }));
+
+  // Helper function to convert stage coordinates to canvas coordinates
+  const stageToCanvas = (stageX: number, stageY: number) => {
+    if (!zoomTransform) return { x: stageX, y: stageY };
+    return {
+      x: (stageX - zoomTransform.x) / zoomTransform.scale,
+      y: (stageY - zoomTransform.y) / zoomTransform.scale,
+    };
+  };
+
+  const handleMouseDown = (e: any) => {
+    const stagePos = e.target.getStage().getPointerPosition();
+    if (!stagePos) return;
+
+    // Check for laser pointer (Shift+Click)
+    if (e.evt.shiftKey && onLaserPointer) {
+      // Use stage coordinates directly (not canvas) so laser appears where you click visually
+      onLaserPointer(stagePos.x, stagePos.y);
+      return;
+    }
+
+    // Check for pan mode (middle-click or Space+drag)
+    const isMiddleButton = e.evt.button === 1;
+    const isSpaceDrag = isPanMode && e.evt.button === 0;
+
+    if (isMiddleButton || isSpaceDrag) {
+      onPanStart?.(stagePos.x, stagePos.y);
+      return;
+    }
+
+    isDrawing.current = true;
+
+    // Convert stage coordinates to canvas coordinates
+    const pos = stageToCanvas(stagePos.x, stagePos.y);
+
+    // For text tool, show input prompt
+    if (tool === DrawingTool.TEXT) {
+      const text = prompt('Enter text:');
+      if (text) {
+        const textShape: Shape = {
+          id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
+          type: DrawingTool.TEXT,
+          style: {
+            color,
+            lineWidth,
+            opacity: 1,
+            fontFamily,
+            fontSize: lineWidth * 5 // Scale font size with line width
+          },
+          createdBy: localPeerId,
+          createdAt: Date.now(),
+          x: pos.x,
+          y: pos.y,
+          text,
+        };
+        if (onDrawing) {
+          onDrawing(textShape);
+        }
+      }
+      isDrawing.current = false;
+      return;
+    }
+
+    // Handle PEN and ERASER (freehand drawing)
+    if (tool === DrawingTool.PEN || tool === DrawingTool.ERASER) {
+      setCurrentShape({
+        id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
+        type: tool,
+        style: { color, lineWidth, opacity: 1 },
+        createdBy: localPeerId,
+        createdAt: Date.now(),
+        points: [pos.x, pos.y],
+      } as Shape);
+      return;
+    }
+
+    // Handle shapes (LINE, RECTANGLE, ELLIPSE, etc.)
+    const baseShape = {
+      id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
+      style: { color, lineWidth, opacity: 1 },
+      createdBy: localPeerId,
+      createdAt: Date.now(),
+    };
+
+    if (tool === DrawingTool.LINE) {
+      setCurrentShape({
+        ...baseShape,
+        type: DrawingTool.LINE,
+        start: { x: pos.x, y: pos.y },
+        end: { x: pos.x, y: pos.y },
+      } as Shape);
+    } else if (tool === DrawingTool.RECTANGLE || tool === DrawingTool.RECTANGLE_FILLED) {
+      setCurrentShape({
+        ...baseShape,
+        type: tool,
+        x: pos.x,
+        y: pos.y,
+        width: 0,
+        height: 0,
+      } as Shape);
+    } else if (tool === DrawingTool.ELLIPSE || tool === DrawingTool.ELLIPSE_FILLED) {
+      setCurrentShape({
+        ...baseShape,
+        type: tool,
+        x: pos.x,
+        y: pos.y,
+        radiusX: 0,
+        radiusY: 0,
+      } as Shape);
+    }
+  };
+
+  const handleMouseMove = (e: any) => {
+    const stage = e.target.getStage();
+    const stagePos = stage.getPointerPosition();
+    if (!stagePos) return;
+
+    // Handle panning
+    if (onPanMove) {
+      onPanMove(stagePos.x, stagePos.y);
+    }
+
+    if (!isDrawing.current || !currentShape) {
+      return;
+    }
+
+    // Convert stage coordinates to canvas coordinates
+    const point = stageToCanvas(stagePos.x, stagePos.y);
+
+    // Handle PEN and ERASER
+    if (currentShape.type === DrawingTool.PEN || currentShape.type === DrawingTool.ERASER) {
+      setCurrentShape((prevShape) => {
+        if (!prevShape || (prevShape.type !== DrawingTool.PEN && prevShape.type !== DrawingTool.ERASER)) return prevShape;
+        return {
+          ...prevShape,
+          points: [...prevShape.points, point.x, point.y],
+        };
+      });
+      return;
+    }
+
+    // Handle LINE
+    if (currentShape.type === DrawingTool.LINE) {
+      setCurrentShape((prevShape) => {
+        if (!prevShape || prevShape.type !== DrawingTool.LINE) return prevShape;
+        return {
+          ...prevShape,
+          end: { x: point.x, y: point.y },
+        };
+      });
+      return;
+    }
+
+    // Handle RECTANGLE
+    if (currentShape.type === DrawingTool.RECTANGLE || currentShape.type === DrawingTool.RECTANGLE_FILLED) {
+      setCurrentShape((prevShape) => {
+        if (!prevShape || (prevShape.type !== DrawingTool.RECTANGLE && prevShape.type !== DrawingTool.RECTANGLE_FILLED)) return prevShape;
+        return {
+          ...prevShape,
+          width: point.x - prevShape.x,
+          height: point.y - prevShape.y,
+        };
+      });
+      return;
+    }
+
+    // Handle ELLIPSE
+    if (currentShape.type === DrawingTool.ELLIPSE || currentShape.type === DrawingTool.ELLIPSE_FILLED) {
+      setCurrentShape((prevShape) => {
+        if (!prevShape || (prevShape.type !== DrawingTool.ELLIPSE && prevShape.type !== DrawingTool.ELLIPSE_FILLED)) return prevShape;
+        const radiusX = Math.abs(point.x - prevShape.x);
+        const radiusY = Math.abs(point.y - prevShape.y);
+        return {
+          ...prevShape,
+          radiusX,
+          radiusY,
+        };
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
+    onPanEnd?.();
+    isDrawing.current = false;
+    if (currentShape && onDrawing) {
+      onDrawing(currentShape);
+    }
+    setCurrentShape(null);
+  };
+
+  const renderShape = (shape: Shape, key: string) => {
+    if (shape.type === DrawingTool.PEN || shape.type === DrawingTool.ERASER) {
+      return (
+        <Line
+          key={key}
+          points={shape.points}
+          stroke={shape.style.color}
+          strokeWidth={shape.style.lineWidth}
+          tension={0.5}
+          lineCap="round"
+          lineJoin="round"
+          globalCompositeOperation={
+            shape.type === DrawingTool.ERASER ? 'destination-out' : 'source-over'
+          }
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.LINE) {
+      return (
+        <Line
+          key={key}
+          points={[shape.start.x, shape.start.y, shape.end.x, shape.end.y]}
+          stroke={shape.style.color}
+          strokeWidth={shape.style.lineWidth}
+          lineCap="round"
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.RECTANGLE) {
+      return (
+        <Rect
+          key={key}
+          x={shape.x}
+          y={shape.y}
+          width={shape.width}
+          height={shape.height}
+          stroke={shape.style.color}
+          strokeWidth={shape.style.lineWidth}
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.RECTANGLE_FILLED) {
+      return (
+        <Rect
+          key={key}
+          x={shape.x}
+          y={shape.y}
+          width={shape.width}
+          height={shape.height}
+          fill={shape.style.color}
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.ELLIPSE) {
+      return (
+        <Ellipse
+          key={key}
+          x={shape.x + shape.radiusX}
+          y={shape.y + shape.radiusY}
+          radiusX={shape.radiusX}
+          radiusY={shape.radiusY}
+          stroke={shape.style.color}
+          strokeWidth={shape.style.lineWidth}
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.ELLIPSE_FILLED) {
+      return (
+        <Ellipse
+          key={key}
+          x={shape.x + shape.radiusX}
+          y={shape.y + shape.radiusY}
+          radiusX={shape.radiusX}
+          radiusY={shape.radiusY}
+          fill={shape.style.color}
+        />
+      );
+    }
+
+    if (shape.type === DrawingTool.TEXT) {
+      return (
+        <Text
+          key={key}
+          x={shape.x}
+          y={shape.y}
+          text={shape.text}
+          fontSize={shape.style.fontSize || 20}
+          fontFamily={shape.style.fontFamily || 'Arial'}
+          fill={shape.style.color}
+        />
+      );
+    }
+
+    return null;
+  };
+
+  const handleStageMouseMove = (e: Konva.KonvaEventObject<MouseEvent>) => {
+    handleMouseMove(e);
+
+    // Send cursor position to peers
+    if (onCursorMove) {
+      const stage = e.target.getStage();
+      if (stage) {
+        const point = stage.getPointerPosition();
+        if (point) {
+          onCursorMove(point.x, point.y, true);
+        }
+      }
+    }
+  };
+
+  const handleStageMouseLeave = () => {
+    // Hide cursor when mouse leaves canvas
+    if (onCursorMove) {
+      onCursorMove(0, 0, false);
+    }
+  };
+
+  return (
+    <div className="whiteboard-container">
+      <Stage
+        ref={stageRef}
+        width={width}
+        height={height}
+        scaleX={zoomTransform?.scale ?? 1}
+        scaleY={zoomTransform?.scale ?? 1}
+        x={zoomTransform?.x ?? 0}
+        y={zoomTransform?.y ?? 0}
+        onWheel={onWheel}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleStageMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleStageMouseLeave}
+        className="whiteboard-stage"
+        style={{ cursor: isPanMode ? 'grab' : 'crosshair' }}
+      >
+        <Layer>
+          {currentDrawings.map((shape) => renderShape(shape, shape.id))}
+          {currentShape && renderShape(currentShape, 'current-shape')}
+        </Layer>
+
+        {/* Peer cursors layer */}
+        <Layer>
+          {Array.from(peerCursors.values()).map((cursor) =>
+            cursor.visible ? (
+              <Group key={cursor.peerId} x={cursor.x} y={cursor.y}>
+                <Circle
+                  radius={8}
+                  fill={cursor.color}
+                  opacity={0.8}
+                />
+                <Text
+                  text={cursor.peerId.slice(-6)}
+                  fontSize={10}
+                  fill={cursor.color}
+                  x={12}
+                  y={-5}
+                  fontStyle="bold"
+                />
+              </Group>
+            ) : null
+          )}
+        </Layer>
+
+        {/* Laser pointers layer */}
+        <Layer>
+          {Array.from(peerLasers.values()).map((laser) =>
+            laser.visible ? (
+              <Group key={`laser-${laser.peerId}`}>
+                {/* Outer glow */}
+                <Circle
+                  x={laser.x}
+                  y={laser.y}
+                  radius={20}
+                  fill="rgba(255, 0, 0, 0.2)"
+                  opacity={0.6}
+                />
+                {/* Middle ring */}
+                <Circle
+                  x={laser.x}
+                  y={laser.y}
+                  radius={12}
+                  fill="rgba(255, 0, 0, 0.4)"
+                  opacity={0.8}
+                />
+                {/* Inner dot */}
+                <Circle
+                  x={laser.x}
+                  y={laser.y}
+                  radius={6}
+                  fill="red"
+                  opacity={1}
+                />
+              </Group>
+            ) : null
+          )}
+        </Layer>
+      </Stage>
+    </div>
+  );
+});
