@@ -22,7 +22,6 @@ export interface ToolbarProps {
   canRedo: boolean;
 }
 
-const LINE_WIDTHS = [2, 5, 10, 15];
 const FONTS = ['Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Comic Sans MS'];
 
 // Herramientas que muestran brush settings
@@ -240,28 +239,6 @@ export function Toolbar({
         </div>
         {!isCollapsed('color') && (
           <AdvancedColorPicker selectedColor={selectedColor} onColorChange={onColorChange} />
-        )}
-      </div>
-
-      <div className="toolbar-section">
-        <div className="section-header" onClick={() => toggleSection('width')}>
-          <h3>Width</h3>
-          <button className="collapse-btn" aria-label="Toggle section">
-            {isCollapsed('width') ? '▶' : '▼'}
-          </button>
-        </div>
-        {!isCollapsed('width') && (
-        <div className="line-width-buttons">
-          {LINE_WIDTHS.map((width) => (
-            <button
-              key={width}
-              className={`width-btn ${lineWidth === width ? 'active' : ''}`}
-              onClick={() => onLineWidthChange(width)}
-            >
-              {width}
-            </button>
-          ))}
-        </div>
         )}
       </div>
 
