@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="3200" height="1800" viewBox="0 0 3200 1800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="headerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#2196F3;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1976D2;stop-opacity:1" />
+    </linearGradient>
+
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Shadow filters -->
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-opacity="0.15"/>
+    </filter>
+
+    <filter id="bigShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="10" stdDeviation="20" flood-opacity="0.2"/>
+    </filter>
+
+    <!-- Arrow markers -->
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <polygon points="0 0, 8 4, 0 8" fill="#2196F3" />
+    </marker>
+
+    <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <polygon points="0 0, 8 4, 0 8" fill="#FF9800" />
+    </marker>
+
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <polygon points="0 0, 8 4, 0 8" fill="#4CAF50" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="3200" height="1800" fill="url(#bgGradient)"/>
+
+  <!-- Main Container - CENTERED with more space on sides -->
+  <g id="poster-container" transform="translate(400, 50)">
+    <!-- White background card -->
+    <rect x="0" y="0" width="2400" height="1700" rx="20" fill="white" filter="url(#bigShadow)"/>
+
+    <!-- Header -->
+    <rect x="0" y="0" width="2400" height="90" rx="20" fill="url(#headerGradient)"/>
+    <text x="1200" y="45" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="white" text-anchor="middle">
+      🎨 WebRTC Collaborative Whiteboard - Guía Completa
+    </text>
+    <text x="1200" y="70" font-family="Arial, sans-serif" font-size="14" fill="white" text-anchor="middle" opacity="0.95">
+      Todas las funcionalidades explicadas - Diciembre 2024
+    </text>
+
+    <!-- App Layout Background -->
+    <rect x="30" y="110" width="2340" height="1330" rx="12" fill="#f5f5f5"/>
+
+    <!-- App Container -->
+    <g id="app-layout" transform="translate(50, 130)">
+      <!-- App Header Bar -->
+      <rect x="0" y="0" width="2300" height="50" fill="white" stroke="#e0e0e0" stroke-width="2"/>
+      <text x="20" y="32" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#333">
+        🎨 Whiteboard Colaborativa
+      </text>
+      <text x="1900" y="32" font-family="Arial, sans-serif" font-size="12" fill="#666">
+        Room: abc123 | 🟢 Conectado | 👥 3 peers | 🎥 Video ON | 🖥️ Screen Share
+      </text>
+
+      <!-- Sidebar Toolbar -->
+      <rect x="0" y="50" width="340" height="1230" fill="#fafafa" stroke="#e0e0e0" stroke-width="2"/>
+
+      <!-- Drawing Tools Section -->
+      <g id="drawing-tools" transform="translate(20, 70)">
+        <rect x="0" y="0" width="300" height="260" rx="8" fill="white" filter="url(#shadow)"/>
+        <rect x="5" y="5" width="290" height="32" rx="4" fill="#f5f5f5"/>
+        <text x="12" y="27" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="0.5">DRAWING TOOLS</text>
+        <text x="283" y="27" font-family="Arial, sans-serif" font-size="10" fill="#999" text-anchor="end">▼</text>
+
+        <!-- Tool Buttons Grid -->
+        <g id="tool-buttons" transform="translate(10, 45)">
+          <!-- Pen (Active) -->
+          <rect id="btn-pen" x="0" y="0" width="135" height="68" rx="6" fill="#E3F2FD" stroke="#2196F3" stroke-width="2"/>
+          <text x="67" y="34" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">✏️</text>
+          <text x="67" y="54" font-family="Arial, sans-serif" font-size="10" fill="#2196F3" font-weight="600" text-anchor="middle">Pen</text>
+
+          <!-- Marker -->
+          <rect id="btn-marker" x="145" y="0" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="212" y="34" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">🖍️</text>
+          <text x="212" y="54" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Marker</text>
+
+          <!-- Spray -->
+          <rect id="btn-spray" x="0" y="76" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="67" y="110" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">💨</text>
+          <text x="67" y="130" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Spray</text>
+
+          <!-- Calligraphy -->
+          <rect id="btn-calligraphy" x="145" y="76" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="212" y="110" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">🖋️</text>
+          <text x="212" y="130" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Calligraphy</text>
+
+          <!-- Eraser & Line -->
+          <rect id="btn-eraser" x="0" y="152" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="67" y="186" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">🧹</text>
+          <text x="67" y="206" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Eraser</text>
+
+          <rect id="btn-line" x="145" y="152" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="212" y="186" font-family="Arial, sans-serif" font-size="22" text-anchor="middle">📏</text>
+          <text x="212" y="206" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Line</text>
+        </g>
+      </g>
+
+      <!-- Shapes Section -->
+      <g id="shapes" transform="translate(20, 350)">
+        <rect x="0" y="0" width="300" height="195" rx="8" fill="white" filter="url(#shadow)"/>
+        <rect x="5" y="5" width="290" height="32" rx="4" fill="#f5f5f5"/>
+        <text x="12" y="27" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="0.5">SHAPES</text>
+        <text x="283" y="27" font-family="Arial, sans-serif" font-size="10" fill="#999" text-anchor="end">▼</text>
+
+        <g transform="translate(10, 45)">
+          <rect id="btn-rect" x="0" y="0" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="67" y="34" font-family="Arial, sans-serif" font-size="26" text-anchor="middle">▭</text>
+          <text x="67" y="54" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Rectangle</text>
+
+          <rect id="btn-rect-filled" x="145" y="0" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="212" y="34" font-family="Arial, sans-serif" font-size="26" text-anchor="middle">▬</text>
+          <text x="212" y="54" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Filled Rect</text>
+
+          <rect id="btn-ellipse" x="0" y="76" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="67" y="110" font-family="Arial, sans-serif" font-size="26" text-anchor="middle">○</text>
+          <text x="67" y="130" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Ellipse</text>
+
+          <rect id="btn-ellipse-filled" x="145" y="76" width="135" height="68" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="212" y="110" font-family="Arial, sans-serif" font-size="26" text-anchor="middle">●</text>
+          <text x="212" y="130" font-family="Arial, sans-serif" font-size="10" fill="#666" font-weight="500" text-anchor="middle">Filled Ellipse</text>
+        </g>
+      </g>
+
+      <!-- Color Section -->
+      <g id="color-section" transform="translate(20, 565)">
+        <rect x="0" y="0" width="300" height="140" rx="8" fill="white" filter="url(#shadow)"/>
+        <rect x="5" y="5" width="290" height="32" rx="4" fill="#f5f5f5"/>
+        <text x="12" y="27" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="0.5">COLOR PICKER</text>
+        <text x="283" y="27" font-family="Arial, sans-serif" font-size="10" fill="#999" text-anchor="end">▼</text>
+
+        <g transform="translate(15, 48)">
+          <rect x="0" y="0" width="63" height="58" rx="4" fill="#000000" stroke="#e0e0e0" stroke-width="2"/>
+          <rect x="71" y="0" width="63" height="58" rx="4" fill="#FF0000" stroke="#e0e0e0" stroke-width="2"/>
+          <rect x="142" y="0" width="63" height="58" rx="4" fill="#00FF00" stroke="#e0e0e0" stroke-width="2"/>
+          <rect x="213" y="0" width="63" height="58" rx="4" fill="#0000FF" stroke="#e0e0e0" stroke-width="2"/>
+        </g>
+        <text x="150" y="95" font-family="Arial, sans-serif" font-size="9" fill="#666" text-anchor="middle">5 Paletas • RGB/HSL • Hex Input</text>
+      </g>
+
+      <!-- Width Section -->
+      <g id="width-section" transform="translate(20, 725)">
+        <rect x="0" y="0" width="300" height="110" rx="8" fill="white" filter="url(#shadow)"/>
+        <rect x="5" y="5" width="290" height="32" rx="4" fill="#f5f5f5"/>
+        <text x="12" y="27" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="0.5">WIDTH</text>
+        <text x="283" y="27" font-family="Arial, sans-serif" font-size="10" fill="#999" text-anchor="end">▼</text>
+
+        <g transform="translate(15, 48)">
+          <rect x="0" y="0" width="63" height="38" rx="4" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="31" y="26" font-family="Arial, sans-serif" font-size="12" fill="#666" text-anchor="middle">2</text>
+
+          <rect x="71" y="0" width="63" height="38" rx="4" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="102" y="26" font-family="Arial, sans-serif" font-size="12" fill="#666" text-anchor="middle">5</text>
+
+          <rect x="142" y="0" width="63" height="38" rx="4" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="173" y="26" font-family="Arial, sans-serif" font-size="12" fill="#666" text-anchor="middle">10</text>
+
+          <rect x="213" y="0" width="63" height="38" rx="4" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+          <text x="244" y="26" font-family="Arial, sans-serif" font-size="12" fill="#666" text-anchor="middle">15</text>
+        </g>
+      </g>
+
+      <!-- History Section -->
+      <g id="history-section" transform="translate(20, 855)">
+        <rect x="0" y="0" width="300" height="120" rx="8" fill="white" filter="url(#shadow)"/>
+        <rect x="5" y="5" width="290" height="32" rx="4" fill="#f5f5f5"/>
+        <text x="12" y="27" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="0.5">HISTORY</text>
+        <text x="283" y="27" font-family="Arial, sans-serif" font-size="10" fill="#999" text-anchor="end">▼</text>
+
+        <rect id="btn-undo" x="15" y="48" width="270" height="38" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+        <text x="150" y="72" font-family="Arial, sans-serif" font-size="11" fill="#666" text-anchor="middle">⎌ Undo (Ctrl+Z)</text>
+
+        <rect id="btn-redo" x="15" y="91" width="270" height="38" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+        <text x="150" y="115" font-family="Arial, sans-serif" font-size="11" fill="#666" text-anchor="middle">⎌ Redo (Ctrl+Y)</text>
+      </g>
+
+      <!-- Actions Section -->
+      <g id="actions" transform="translate(20, 995)">
+        <rect x="0" y="0" width="300" height="120" rx="8" fill="white" filter="url(#shadow)"/>
+        <rect x="5" y="5" width="290" height="32" rx="4" fill="#f5f5f5"/>
+        <text x="12" y="27" font-family="Arial, sans-serif" font-size="11" font-weight="600" fill="#666" letter-spacing="0.5">ACTIONS</text>
+        <text x="283" y="27" font-family="Arial, sans-serif" font-size="10" fill="#999" text-anchor="end">▼</text>
+
+        <rect id="btn-clear" x="15" y="48" width="270" height="38" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+        <text x="150" y="72" font-family="Arial, sans-serif" font-size="11" fill="#666" text-anchor="middle">🗑️ Clear All</text>
+
+        <rect id="btn-export" x="15" y="91" width="270" height="38" rx="6" fill="#f9f9f9" stroke="#e0e0e0" stroke-width="2"/>
+        <text x="150" y="115" font-family="Arial, sans-serif" font-size="11" fill="#666" text-anchor="middle">💾 Export PNG</text>
+      </g>
+
+      <!-- Canvas Area -->
+      <rect x="340" y="50" width="1960" height="1230" fill="white" stroke="#e0e0e0" stroke-width="2"/>
+
+      <!-- Canvas Grid Pattern -->
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <rect width="20" height="20" fill="white"/>
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f5f5f5" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect x="340" y="50" width="1960" height="1230" fill="url(#grid)"/>
+
+      <!-- Canvas Content -->
+      <text x="1320" y="550" font-family="Arial, sans-serif" font-size="52" fill="#e0e0e0" text-anchor="middle">🎨</text>
+      <text x="1320" y="620" font-family="Arial, sans-serif" font-size="22" fill="#ccc" text-anchor="middle">Canvas Infinito Colaborativo</text>
+      <text x="1320" y="655" font-family="Arial, sans-serif" font-size="15" fill="#ddd" text-anchor="middle">Zoom • Pan • Cursores de Peers • Sync P2P en Tiempo Real</text>
+
+      <!-- Bottom Controls -->
+      <g id="bottom-controls" transform="translate(400, 1200)">
+        <!-- Zoom Controls -->
+        <g id="zoom-controls">
+          <rect x="0" y="0" width="150" height="48" rx="8" fill="white" stroke="#e0e0e0" stroke-width="2" filter="url(#shadow)"/>
+          <text x="20" y="30" font-family="Arial, sans-serif" font-size="18" fill="#666">−</text>
+          <text x="75" y="30" font-family="Arial, sans-serif" font-size="13" fill="#666" text-anchor="middle">100%</text>
+          <text x="130" y="30" font-family="Arial, sans-serif" font-size="18" fill="#666">+</text>
+        </g>
+
+        <!-- Screen Share Button -->
+        <g id="screen-share-btn" transform="translate(180, 0)">
+          <rect x="0" y="0" width="130" height="48" rx="8" fill="#4CAF50" stroke="#388E3C" stroke-width="2" filter="url(#shadow)"/>
+          <text x="65" y="31" font-family="Arial, sans-serif" font-size="13" fill="white" font-weight="600" text-anchor="middle">🖥️ Share</text>
+        </g>
+
+        <!-- Laser Pointer Button -->
+        <g id="laser-btn" transform="translate(330, 0)">
+          <rect x="0" y="0" width="150" height="48" rx="8" fill="#FF9800" stroke="#F57C00" stroke-width="2" filter="url(#shadow)"/>
+          <text x="75" y="31" font-family="Arial, sans-serif" font-size="13" fill="white" font-weight="600" text-anchor="middle">🔦 Laser</text>
+        </g>
+      </g>
+
+      <!-- Video Call Area -->
+      <rect id="video-call" x="2050" y="1060" width="230" height="180" rx="8" fill="#1a1a1a" stroke="#2196F3" stroke-width="3" filter="url(#shadow)"/>
+      <text x="2165" y="1145" font-family="Arial, sans-serif" font-size="15" fill="#666" text-anchor="middle">📹 Video Call</text>
+      <text x="2165" y="1167" font-family="Arial, sans-serif" font-size="11" fill="#555" text-anchor="middle">Peer abc123</text>
+    </g>
+
+    <!-- ANNOTATIONS - LEFT SIDE (TOOLBAR) -->
+
+    <!-- Ann 1: Pen Tool -->
+    <line x1="60" y1="250" x2="30" y2="250" stroke="#2196F3" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <rect x="-290" y="222" width="270" height="56" rx="8" fill="rgba(33, 150, 243, 0.95)" filter="url(#shadow)"/>
+    <text x="-155" y="244" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">PEN (P)</text>
+    <text x="-155" y="260" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Dibujo libre estándar</text>
+    <text x="-155" y="272" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Click y arrastra para dibujar</text>
+
+    <!-- Ann 2: Marker -->
+    <line x1="208" y1="250" x2="238" y2="250" stroke="#FF9800" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+    <rect x="248" y="222" width="270" height="56" rx="8" fill="rgba(255, 152, 0, 0.95)" filter="url(#shadow)"/>
+    <text x="383" y="244" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">MARKER</text>
+    <text x="383" y="260" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Semi-transparente (60% opacity)</text>
+    <text x="383" y="272" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">1.5x ancho - Ideal para resaltar</text>
+
+    <!-- Ann 3: Spray -->
+    <line x1="60" y1="328" x2="30" y2="328" stroke="#2196F3" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <rect x="-290" y="300" width="270" height="56" rx="8" fill="rgba(33, 150, 243, 0.95)" filter="url(#shadow)"/>
+    <text x="-155" y="322" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">SPRAY</text>
+    <text x="-155" y="338" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Aerógrafo con partículas</text>
+    <text x="-155" y="350" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Random determinista (no se mueve)</text>
+
+    <!-- Ann 4: Calligraphy -->
+    <line x1="208" y1="328" x2="238" y2="328" stroke="#FF9800" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+    <rect x="248" y="300" width="270" height="56" rx="8" fill="rgba(255, 152, 0, 0.95)" filter="url(#shadow)"/>
+    <text x="383" y="322" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">CALLIGRAPHY</text>
+    <text x="383" y="338" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Trazo caligráfico (2x ancho)</text>
+    <text x="383" y="350" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">lineCap square - Ideal para títulos</text>
+
+    <!-- Ann 5: Eraser -->
+    <line x1="60" y1="406" x2="30" y2="406" stroke="#2196F3" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <rect x="-290" y="378" width="270" height="56" rx="8" fill="rgba(33, 150, 243, 0.95)" filter="url(#shadow)"/>
+    <text x="-155" y="400" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">ERASER (E)</text>
+    <text x="-155" y="416" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Borra trazos dibujados</text>
+    <text x="-155" y="428" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Click y arrastra sobre trazos</text>
+
+    <!-- Ann 6: Shapes -->
+    <line x1="60" y1="510" x2="30" y2="510" stroke="#4CAF50" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+    <rect x="-290" y="482" width="270" height="56" rx="8" fill="rgba(76, 175, 80, 0.95)" filter="url(#shadow)"/>
+    <text x="-155" y="504" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">SHAPES</text>
+    <text x="-155" y="520" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Rectángulos y Elipses</text>
+    <text x="-155" y="532" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Borde o relleno • Click y arrastra</text>
+
+    <!-- Ann 7: Color Picker -->
+    <line x1="60" y1="640" x2="30" y2="640" stroke="#2196F3" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <rect x="-290" y="608" width="270" height="64" rx="8" fill="rgba(33, 150, 243, 0.95)" filter="url(#shadow)"/>
+    <text x="-155" y="630" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">ADVANCED COLOR PICKER</text>
+    <text x="-155" y="646" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">5 Paletas: Basic, Material, Pastel,</text>
+    <text x="-155" y="658" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Earth, Neon • Sliders RGB/HSL</text>
+    <text x="-155" y="668" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Input Hex • Historial localStorage</text>
+
+    <!-- Ann 8: Collapsible -->
+    <line x1="390" y1="210" x2="420" y2="210" stroke="#FF9800" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+    <rect x="430" y="182" width="270" height="56" rx="8" fill="rgba(255, 152, 0, 0.95)" filter="url(#shadow)"/>
+    <text x="565" y="204" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">SECCIONES COLAPSABLES</text>
+    <text x="565" y="220" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Clic en ▼/▶ para colapsar/expandir</text>
+    <text x="565" y="232" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Estado guardado en localStorage</text>
+
+    <!-- Ann 9: History -->
+    <line x1="60" y1="920" x2="30" y2="920" stroke="#4CAF50" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+    <rect x="-290" y="892" width="270" height="56" rx="8" fill="rgba(76, 175, 80, 0.95)" filter="url(#shadow)"/>
+    <text x="-155" y="914" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">HISTORY</text>
+    <text x="-155" y="930" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Undo/Redo por peer independiente</text>
+    <text x="-155" y="942" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Cada usuario tiene su historial</text>
+
+    <!-- ANNOTATIONS - RIGHT SIDE (CANVAS) -->
+
+    <!-- Ann 10: Canvas -->
+    <line x1="2350" y1="550" x2="2380" y2="550" stroke="#2196F3" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <rect x="2390" y="513" width="290" height="74" rx="8" fill="rgba(33, 150, 243, 0.95)" filter="url(#shadow)"/>
+    <text x="2535" y="535" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">CANVAS COLABORATIVO</text>
+    <text x="2535" y="553" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">• Zoom: Rueda del ratón o +/−</text>
+    <text x="2535" y="566" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">• Pan: Mantén Espacio + arrastra</text>
+    <text x="2535" y="579" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">• Cursores de peers en tiempo real</text>
+
+    <!-- Ann 11: Zoom Controls -->
+    <line x1="525" y1="1224" x2="525" y2="1264" stroke="#4CAF50" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+    <rect x="405" y="1274" width="240" height="56" rx="8" fill="rgba(76, 175, 80, 0.95)" filter="url(#shadow)"/>
+    <text x="525" y="1296" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">ZOOM CONTROLS</text>
+    <text x="525" y="1312" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">+/− para zoom • 0 para reset (1:1)</text>
+    <text x="525" y="1324" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">O usa la rueda del ratón</text>
+
+    <!-- Ann 12: Screen Share -->
+    <line x1="705" y1="1224" x2="705" y2="1264" stroke="#4CAF50" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+    <rect x="565" y="1274" width="280" height="56" rx="8" fill="rgba(76, 175, 80, 0.95)" filter="url(#shadow)"/>
+    <text x="705" y="1296" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">SCREEN SHARE</text>
+    <text x="705" y="1312" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Comparte tu pantalla con todos los peers</text>
+    <text x="705" y="1324" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Sincronización P2P automática</text>
+
+    <!-- Ann 13: Laser Pointer -->
+    <line x1="875" y1="1224" x2="875" y2="1264" stroke="#FF9800" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+    <rect x="735" y="1274" width="280" height="66" rx="8" fill="rgba(255, 152, 0, 0.95)" filter="url(#shadow)"/>
+    <text x="875" y="1296" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">LASER POINTER</text>
+    <text x="875" y="1312" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Shift + Click para señalar algo</text>
+    <text x="875" y="1325" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Auto-hide después de 2.5s</text>
+    <text x="875" y="1336" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Perfecto para presentaciones</text>
+
+    <!-- Ann 14: Video Call -->
+    <line x1="2165" y1="1240" x2="2165" y2="1280" stroke="#2196F3" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+    <rect x="2015" y="1290" width="300" height="74" rx="8" fill="rgba(33, 150, 243, 0.95)" filter="url(#shadow)"/>
+    <text x="2165" y="1312" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">VIDEO/AUDIO CHAT</text>
+    <text x="2165" y="1328" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Llamadas P2P con señalización</text>
+    <text x="2165" y="1341" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Accept/Reject notifications</text>
+    <text x="2165" y="1354" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Toggle audio/video • Multi-peer</text>
+
+    <!-- Ann 15: Header Info -->
+    <rect x="1050" y="160" width="300" height="64" rx="8" fill="rgba(33, 150, 243, 0.95)" filter="url(#shadow)"/>
+    <text x="1200" y="182" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="white" text-anchor="middle">HEADER BAR</text>
+    <text x="1200" y="198" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Room ID • Estado de conexión</text>
+    <text x="1200" y="211" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Contador de peers conectados</text>
+    <text x="1200" y="221" font-family="Arial, sans-serif" font-size="9" fill="white" text-anchor="middle">Indicadores video/screen share activos</text>
+    <polygon points="1200,224 1210,234 1190,234" fill="rgba(33, 150, 243, 0.95)"/>
+
+    <!-- Footer -->
+    <rect x="0" y="1570" width="2400" height="130" fill="#f5f5f5"/>
+
+    <!-- Features List -->
+    <text x="1200" y="1605" font-family="Arial, sans-serif" font-size="14" fill="#666" text-anchor="middle">
+      <tspan font-weight="bold" fill="#2196F3">✨ Características Principales</tspan>
+    </text>
+
+    <text x="400" y="1635" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ WebRTC P2P (sin servidor)
+    </text>
+    <text x="400" y="1655" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ 7 Herramientas de dibujo
+    </text>
+    <text x="400" y="1675" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Advanced Color Picker
+    </text>
+
+    <text x="900" y="1635" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Video/Audio chat P2P
+    </text>
+    <text x="900" y="1655" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Screen sharing
+    </text>
+    <text x="900" y="1675" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Laser pointer (Shift+Click)
+    </text>
+
+    <text x="1400" y="1635" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Zoom/Pan infinito
+    </text>
+    <text x="1400" y="1655" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Undo/Redo por peer
+    </text>
+    <text x="1400" y="1675" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Cursores colaborativos
+    </text>
+
+    <text x="1900" y="1635" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Reacciones en tiempo real
+    </text>
+    <text x="1900" y="1655" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ 3 temas (Light/Dark/Modern)
+    </text>
+    <text x="1900" y="1675" font-family="Arial, sans-serif" font-size="11" fill="#666">
+      ✅ Atajos de teclado (P, E, L...)
+    </text>
+
+    <text x="1200" y="1695" font-family="Arial, sans-serif" font-size="10" fill="#999" text-anchor="middle">
+      🤖 Documentación generada con Claude Code - Diciembre 2024
+    </text>
+  </g>
+</svg>

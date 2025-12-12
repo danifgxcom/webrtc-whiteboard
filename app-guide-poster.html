@@ -1,0 +1,609 @@
+El poster<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebRTC Whiteboard - Guía de Usuario</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px;
+      min-height: 100vh;
+    }
+
+    .poster-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+    }
+
+    .poster-header {
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+      color: white;
+      padding: 30px 40px;
+      text-align: center;
+    }
+
+    .poster-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .poster-header p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+    }
+
+    .app-mockup {
+      position: relative;
+      padding: 40px;
+      background: #f5f5f5;
+    }
+
+    .app-layout {
+      display: flex;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      position: relative;
+      min-height: 800px;
+    }
+
+    /* Header */
+    .app-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50px;
+      background: #ffffff;
+      border-bottom: 2px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      z-index: 10;
+    }
+
+    .app-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .app-header-right {
+      display: flex;
+      gap: 15px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    /* Sidebar Toolbar */
+    .toolbar-sidebar {
+      width: 280px;
+      background: #fafafa;
+      border-right: 2px solid #e0e0e0;
+      padding: 70px 15px 15px;
+      overflow-y: auto;
+    }
+
+    .toolbar-section {
+      margin-bottom: 20px;
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 5px;
+      background: #f5f5f5;
+      border-radius: 4px;
+    }
+
+    .section-header h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #666;
+      letter-spacing: 0.5px;
+    }
+
+    .collapse-icon {
+      font-size: 0.7rem;
+      color: #999;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tool-btn {
+      height: 60px;
+      background: #f9f9f9;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tool-btn.active {
+      background: #E3F2FD;
+      border-color: #2196F3;
+    }
+
+    .tool-icon {
+      font-size: 1.3rem;
+    }
+
+    .tool-label {
+      font-size: 0.7rem;
+      color: #666;
+      font-weight: 500;
+    }
+
+    /* Canvas Area */
+    .canvas-area {
+      flex: 1;
+      position: relative;
+      background: #ffffff;
+      padding-top: 50px;
+    }
+
+    .canvas-content {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, #f9f9f9 25%, transparent 25%, transparent 75%, #f9f9f9 75%, #f9f9f9),
+                  linear-gradient(45deg, #f9f9f9 25%, transparent 25%, transparent 75%, #f9f9f9 75%, #f9f9f9);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      position: relative;
+    }
+
+    .sample-drawing {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3rem;
+      color: #ccc;
+      text-align: center;
+    }
+
+    /* Color Picker */
+    .color-picker-section {
+      padding: 10px;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .color-swatch {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      border: 2px solid #e0e0e0;
+      cursor: pointer;
+    }
+
+    /* Annotations */
+    .annotation {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .annotation-box {
+      background: rgba(33, 150, 243, 0.95);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+      max-width: 250px;
+      line-height: 1.4;
+    }
+
+    .annotation-arrow {
+      width: 0;
+      height: 0;
+    }
+
+    .arrow-left {
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-right: 15px solid rgba(33, 150, 243, 0.95);
+    }
+
+    .arrow-right {
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-left: 15px solid rgba(33, 150, 243, 0.95);
+    }
+
+    .arrow-top {
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 15px solid rgba(33, 150, 243, 0.95);
+    }
+
+    .arrow-bottom {
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 15px solid rgba(33, 150, 243, 0.95);
+    }
+
+    /* Specific Annotations Positioning */
+    .ann-header {
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .ann-tools {
+      top: 150px;
+      left: -280px;
+    }
+
+    .ann-brushes {
+      top: 320px;
+      left: -280px;
+    }
+
+    .ann-color {
+      top: 500px;
+      left: -280px;
+    }
+
+    .ann-collapse {
+      top: 90px;
+      left: 310px;
+    }
+
+    .ann-canvas {
+      top: 50%;
+      right: -280px;
+      transform: translateY(-50%);
+    }
+
+    .ann-actions {
+      bottom: 100px;
+      left: -280px;
+    }
+
+    /* Width buttons */
+    .width-buttons {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .width-btn {
+      flex: 1;
+      padding: 8px;
+      background: #f9f9f9;
+      border: 2px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* History & Actions */
+    .history-buttons, .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .history-btn, .action-btn {
+      padding: 10px;
+      background: #f9f9f9;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .footer-note {
+      background: #f5f5f5;
+      padding: 20px 40px;
+      text-align: center;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .footer-note strong {
+      color: #2196F3;
+    }
+
+    /* Video call area mockup */
+    .video-area {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 200px;
+      height: 150px;
+      background: #1a1a1a;
+      border-radius: 8px;
+      border: 3px solid #2196F3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="poster-container">
+    <!-- Header -->
+    <div class="poster-header">
+      <h1>
+        <span>🎨</span>
+        <span>WebRTC Collaborative Whiteboard</span>
+      </h1>
+      <p>Guía Completa de Funcionalidades - Diciembre 2024</p>
+    </div>
+
+    <!-- App Mockup -->
+    <div class="app-mockup">
+      <div class="app-layout">
+        <!-- App Header -->
+        <div class="app-header">
+          <div class="app-header-left">
+            <span>🎨</span>
+            <span>Whiteboard Colaborativa</span>
+          </div>
+          <div class="app-header-right">
+            <span>Room: abc123</span>
+            <span>🟢 Conectado</span>
+            <span>👥 3 peers</span>
+          </div>
+        </div>
+
+        <!-- Sidebar Toolbar -->
+        <div class="toolbar-sidebar">
+          <!-- Drawing Tools -->
+          <div class="toolbar-section">
+            <div class="section-header">
+              <h3>Drawing Tools</h3>
+              <span class="collapse-icon">▼</span>
+            </div>
+            <div class="tool-grid">
+              <div class="tool-btn active">
+                <span class="tool-icon">✏️</span>
+                <span class="tool-label">Pen</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">🖍️</span>
+                <span class="tool-label">Marker</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">💨</span>
+                <span class="tool-label">Spray</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">🖋️</span>
+                <span class="tool-label">Calligraphy</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">🧹</span>
+                <span class="tool-label">Eraser</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">📏</span>
+                <span class="tool-label">Line</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">T</span>
+                <span class="tool-label">Text</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shapes -->
+          <div class="toolbar-section">
+            <div class="section-header">
+              <h3>Shapes</h3>
+              <span class="collapse-icon">▼</span>
+            </div>
+            <div class="tool-grid">
+              <div class="tool-btn">
+                <span class="tool-icon">▭</span>
+                <span class="tool-label">Rectangle</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">▬</span>
+                <span class="tool-label">Filled Rect</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">○</span>
+                <span class="tool-label">Ellipse</span>
+              </div>
+              <div class="tool-btn">
+                <span class="tool-icon">●</span>
+                <span class="tool-label">Filled Ellipse</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Color -->
+          <div class="toolbar-section">
+            <div class="section-header">
+              <h3>Color</h3>
+              <span class="collapse-icon">▼</span>
+            </div>
+            <div class="color-picker-section">
+              <div style="font-size: 0.75rem; color: #666; margin-bottom: 6px;">5 Paletas Predefinidas</div>
+              <div class="color-grid">
+                <div class="color-swatch" style="background: #000000;"></div>
+                <div class="color-swatch" style="background: #FF0000;"></div>
+                <div class="color-swatch" style="background: #00FF00;"></div>
+                <div class="color-swatch" style="background: #0000FF;"></div>
+                <div class="color-swatch" style="background: #FFFF00;"></div>
+                <div class="color-swatch" style="background: #FF00FF;"></div>
+                <div class="color-swatch" style="background: #00FFFF;"></div>
+                <div class="color-swatch" style="background: #FFFFFF;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Width -->
+          <div class="toolbar-section">
+            <div class="section-header">
+              <h3>Width</h3>
+              <span class="collapse-icon">▼</span>
+            </div>
+            <div class="width-buttons">
+              <div class="width-btn">2</div>
+              <div class="width-btn">5</div>
+              <div class="width-btn">10</div>
+              <div class="width-btn">15</div>
+            </div>
+          </div>
+
+          <!-- History -->
+          <div class="toolbar-section">
+            <div class="section-header">
+              <h3>History</h3>
+              <span class="collapse-icon">▼</span>
+            </div>
+            <div class="history-buttons">
+              <div class="history-btn">⎌ Undo</div>
+              <div class="history-btn">⎌ Redo</div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="toolbar-section">
+            <div class="section-header">
+              <h3>Actions</h3>
+              <span class="collapse-icon">▼</span>
+            </div>
+            <div class="action-buttons">
+              <div class="action-btn">🗑️ Clear All</div>
+              <div class="action-btn">💾 Export PNG</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Area -->
+        <div class="canvas-area">
+          <div class="canvas-content">
+            <div class="sample-drawing">
+              🎨<br>
+              <div style="font-size: 1.2rem; margin-top: 10px;">Canvas Infinito</div>
+              <div style="font-size: 0.8rem; color: #999; margin-top: 5px;">Dibuja, colabora en tiempo real</div>
+            </div>
+
+            <!-- Video Call Area -->
+            <div class="video-area">
+              📹 Video Call
+            </div>
+          </div>
+        </div>
+
+        <!-- Annotations -->
+        <div class="annotation ann-header">
+          <div class="annotation-box">
+            <strong>Header Bar</strong><br>
+            Info de la sala, peers conectados, estado de conexión
+          </div>
+          <div class="annotation-arrow arrow-bottom"></div>
+        </div>
+
+        <div class="annotation ann-tools">
+          <div class="annotation-box">
+            <strong>Herramientas de Dibujo</strong><br>
+            7 herramientas: Pen, Marker, Spray, Calligraphy, Eraser, Line, Text
+          </div>
+          <div class="annotation-arrow arrow-right"></div>
+        </div>
+
+        <div class="annotation ann-brushes">
+          <div class="annotation-box">
+            <strong>Nuevos Brushes 2024</strong><br>
+            Marker (semi-transparente), Spray (partículas), Calligraphy (caligrafía)
+          </div>
+          <div class="annotation-arrow arrow-right"></div>
+        </div>
+
+        <div class="annotation ann-color">
+          <div class="annotation-box">
+            <strong>Advanced Color Picker</strong><br>
+            5 paletas, historial reciente, sliders RGB/HSL, input hex
+          </div>
+          <div class="annotation-arrow arrow-right"></div>
+        </div>
+
+        <div class="annotation ann-collapse">
+          <div class="annotation-arrow arrow-left"></div>
+          <div class="annotation-box">
+            <strong>Secciones Colapsables</strong><br>
+            Haz clic en ▼/▶ para colapsar/expandir. Estado guardado en localStorage
+          </div>
+        </div>
+
+        <div class="annotation ann-canvas">
+          <div class="annotation-arrow arrow-left"></div>
+          <div class="annotation-box">
+            <strong>Canvas Colaborativo</strong><br>
+            Zoom/Pan, cursores de peers, láser pointer (Shift+Click), sincronización P2P
+          </div>
+        </div>
+
+        <div class="annotation ann-actions">
+          <div class="annotation-box">
+            <strong>History & Actions</strong><br>
+            Undo/Redo por peer, Clear all, Export PNG
+          </div>
+          <div class="annotation-arrow arrow-right"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-note">
+      <p><strong>Características:</strong> WebRTC P2P • Video/Audio Chat • Screen Share • Reacciones en Tiempo Real • Múltiples Temas • Atajos de Teclado</p>
+      <p style="margin-top: 10px; font-size: 0.85rem;">🤖 Documentación generada con Claude Code - Diciembre 2024</p>
+    </div>
+  </div>
+</body>
+</html>
