@@ -285,6 +285,57 @@ body {
   color: var(--primary);
 }
 
+/* Large Tool Buttons with Labels */
+.tool-buttons-large-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.tool-btn-large {
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 8px;
+}
+
+.tool-btn-large:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tool-btn-large.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+}
+
+.tool-btn-large .tool-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.tool-btn-large .tool-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.tool-btn-large.active .tool-label {
+  color: var(--primary);
+  font-weight: 600;
+}
+
 /* Color Picker - Compact Grid */
 .color-grid {
   display: grid;

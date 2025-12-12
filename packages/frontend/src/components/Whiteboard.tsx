@@ -330,8 +330,15 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
 
     if (shape.type === DrawingTool.SPRAY) {
       // Generate spray particles along the path
+      // Use deterministic pseudo-random based on point index to avoid re-randomizing on every render
+      const seededRandom = (seed: number) => {
+        const x = Math.sin(seed) * 10000;
+        return x - Math.floor(x);
+      };
+
       const particles: JSX.Element[] = [];
       const points = shape.points;
+      const shapeIdHash = parseInt(shape.id.substring(0, 8), 36) || 0;
 
       for (let i = 0; i < points.length - 1; i += 2) {
         const x = points[i];
@@ -340,9 +347,12 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
         // Create multiple particles around each point
         const particleCount = 5;
         for (let j = 0; j < particleCount; j++) {
-          const offsetX = (Math.random() - 0.5) * shape.style.lineWidth * 2;
-          const offsetY = (Math.random() - 0.5) * shape.style.lineWidth * 2;
-          const size = Math.random() * 2 + 0.5;
+          // Use deterministic random based on shape ID, point index, and particle index
+          const seed = shapeIdHash + i * 1000 + j;
+          const offsetX = (seededRandom(seed) - 0.5) * shape.style.lineWidth * 2;
+          const offsetY = (seededRandom(seed + 1) - 0.5) * shape.style.lineWidth * 2;
+          const size = seededRandom(seed + 2) * 2 + 0.5;
+          const opacity = 0.3 + seededRandom(seed + 3) * 0.4;
 
           particles.push(
             <Circle
@@ -351,7 +361,7 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
               y={y + offsetY}
               radius={size}
               fill={shape.style.color}
-              opacity={0.3 + Math.random() * 0.4}
+              opacity={opacity}
             />
           );
         }

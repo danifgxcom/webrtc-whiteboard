@@ -40,60 +40,63 @@ export function Toolbar({
   return (
     <div className="toolbar">
       <div className="toolbar-section">
-        <h3>Tools</h3>
-        <div className="tool-buttons-grid">
+        <h3>Drawing Tools</h3>
+        <div className="tool-buttons-large-grid">
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.PEN ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.PEN ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.PEN)}
             title="Pen"
           >
-            ✏️
+            <span className="tool-icon">✏️</span>
+            <span className="tool-label">Pen</span>
           </button>
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.ERASER ? 'active' : ''}`}
-            onClick={() => onToolChange(DrawingTool.ERASER)}
-            title="Eraser"
-          >
-            🧹
-          </button>
-          <button
-            className={`tool-btn ${selectedTool === DrawingTool.LINE ? 'active' : ''}`}
-            onClick={() => onToolChange(DrawingTool.LINE)}
-            title="Line"
-          >
-            📏
-          </button>
-          <button
-            className={`tool-btn ${selectedTool === DrawingTool.TEXT ? 'active' : ''}`}
-            onClick={() => onToolChange(DrawingTool.TEXT)}
-            title="Text"
-          >
-            T
-          </button>
-        </div>
-
-        <h4 style={{ marginTop: '10px', marginBottom: '5px', fontSize: '12px' }}>Brushes</h4>
-        <div className="tool-buttons-grid">
-          <button
-            className={`tool-btn ${selectedTool === DrawingTool.MARKER ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.MARKER ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.MARKER)}
             title="Marker (Semi-transparent)"
           >
-            🖍️
+            <span className="tool-icon">🖍️</span>
+            <span className="tool-label">Marker</span>
           </button>
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.SPRAY ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.SPRAY ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.SPRAY)}
             title="Spray / Airbrush"
           >
-            💨
+            <span className="tool-icon">💨</span>
+            <span className="tool-label">Spray</span>
           </button>
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.CALLIGRAPHY ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.CALLIGRAPHY ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.CALLIGRAPHY)}
             title="Calligraphy Pen"
           >
-            🖋️
+            <span className="tool-icon">🖋️</span>
+            <span className="tool-label">Calligraphy</span>
+          </button>
+          <button
+            className={`tool-btn-large ${selectedTool === DrawingTool.ERASER ? 'active' : ''}`}
+            onClick={() => onToolChange(DrawingTool.ERASER)}
+            title="Eraser"
+          >
+            <span className="tool-icon">🧹</span>
+            <span className="tool-label">Eraser</span>
+          </button>
+          <button
+            className={`tool-btn-large ${selectedTool === DrawingTool.LINE ? 'active' : ''}`}
+            onClick={() => onToolChange(DrawingTool.LINE)}
+            title="Line"
+          >
+            <span className="tool-icon">📏</span>
+            <span className="tool-label">Line</span>
+          </button>
+          <button
+            className={`tool-btn-large ${selectedTool === DrawingTool.TEXT ? 'active' : ''}`}
+            onClick={() => onToolChange(DrawingTool.TEXT)}
+            title="Text"
+          >
+            <span className="tool-icon">T</span>
+            <span className="tool-label">Text</span>
           </button>
         </div>
 
