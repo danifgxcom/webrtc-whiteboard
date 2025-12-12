@@ -134,8 +134,14 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
       return;
     }
 
-    // Handle PEN and ERASER (freehand drawing)
-    if (tool === DrawingTool.PEN || tool === DrawingTool.ERASER) {
+    // Handle PEN, ERASER, and brush tools (freehand drawing)
+    if (
+      tool === DrawingTool.PEN ||
+      tool === DrawingTool.ERASER ||
+      tool === DrawingTool.SPRAY ||
+      tool === DrawingTool.MARKER ||
+      tool === DrawingTool.CALLIGRAPHY
+    ) {
       setCurrentShape({
         id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
         type: tool,
@@ -200,10 +206,24 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
     // Convert stage coordinates to canvas coordinates
     const point = stageToCanvas(stagePos.x, stagePos.y);
 
-    // Handle PEN and ERASER
-    if (currentShape.type === DrawingTool.PEN || currentShape.type === DrawingTool.ERASER) {
+    // Handle PEN, ERASER, and brush tools
+    if (
+      currentShape.type === DrawingTool.PEN ||
+      currentShape.type === DrawingTool.ERASER ||
+      currentShape.type === DrawingTool.SPRAY ||
+      currentShape.type === DrawingTool.MARKER ||
+      currentShape.type === DrawingTool.CALLIGRAPHY
+    ) {
       setCurrentShape((prevShape) => {
-        if (!prevShape || (prevShape.type !== DrawingTool.PEN && prevShape.type !== DrawingTool.ERASER)) return prevShape;
+        if (
+          !prevShape ||
+          (prevShape.type !== DrawingTool.PEN &&
+            prevShape.type !== DrawingTool.ERASER &&
+            prevShape.type !== DrawingTool.SPRAY &&
+            prevShape.type !== DrawingTool.MARKER &&
+            prevShape.type !== DrawingTool.CALLIGRAPHY)
+        )
+          return prevShape;
         return {
           ...prevShape,
           points: [...prevShape.points, point.x, point.y],
