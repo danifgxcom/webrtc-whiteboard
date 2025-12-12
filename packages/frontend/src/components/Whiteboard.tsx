@@ -1,4 +1,4 @@
-import { useRef, useState, forwardRef, useImperativeHandle } from 'react';
+import { useRef, useState, forwardRef, useImperativeHandle, useEffect } from 'react';
 import { Stage, Layer, Line, Rect, Ellipse, Text, Circle, Group } from 'react-konva';
 import { DrawingTool, Shape } from '@whiteboard/shared';
 import Konva from 'konva';
@@ -70,9 +70,25 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
     text: '',
   });
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
+  const textEditorOpenTime = useRef(0);
+  const isCanceling = useRef(false);
 
   // Function to create text shape and close editor
   const finishTextEditing = () => {
+    const timeSinceOpen = Date.now() - textEditorOpenTime.current;
+
+    // If user canceled with Escape, don't save
+    if (isCanceling.current) {
+      setTextEditor({ visible: false, x: 0, y: 0, text: '' });
+      isCanceling.current = false;
+      return;
+    }
+
+    // Ignore blur events that happen too quickly after opening (likely focus conflicts)
+    if (timeSinceOpen < 100) {
+      return;
+    }
+
     if (textEditor.text.trim()) {
       // Convert stage coordinates to canvas coordinates
       const canvasX = (textEditor.x - (zoomTransform?.x || 0)) / (zoomTransform?.scale || 1);
@@ -100,6 +116,13 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
     }
     setTextEditor({ visible: false, x: 0, y: 0, text: '' });
   };
+
+  // Effect to focus textarea when it becomes visible
+  useEffect(() => {
+    if (textEditor.visible && textAreaRef.current) {
+      textAreaRef.current.focus();
+    }
+  }, [textEditor.visible]);
 
   useImperativeHandle(ref, () => ({
     exportImage: () => {
@@ -152,17 +175,23 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
 
     // For text tool, show inline editor
     if (tool === DrawingTool.TEXT) {
+      // If editor is already visible, finish current text first
+      if (textEditor.visible && textEditor.text.trim()) {
+        // Force finish immediately by resetting time
+        textEditorOpenTime.current = 0;
+        finishTextEditing();
+      }
+
+      // Open new editor
+      textEditorOpenTime.current = Date.now();
       setTextEditor({
         visible: true,
         x: stagePos.x,
         y: stagePos.y,
         text: '',
       });
+
       isDrawing.current = false;
-      // Focus the textarea after state update
-      setTimeout(() => {
-        textAreaRef.current?.focus();
-      }, 0);
       return;
     }
 
@@ -508,7 +537,7 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
   };
 
   return (
-    <div className="whiteboard-container">
+    <div className="whiteboard-container" style={{ position: 'relative', width: '100%', height: '100%' }}>
       <Stage
         ref={stageRef}
         width={width}
@@ -595,10 +624,17 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
           value={textEditor.text}
           onChange={(e) => setTextEditor({ ...textEditor, text: e.target.value })}
           onBlur={finishTextEditing}
+          onMouseDown={(e) => {
+            // Prevent blur when clicking inside the textarea
+            e.stopPropagation();
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
+              isCanceling.current = true;
               setTextEditor({ visible: false, x: 0, y: 0, text: '' });
             } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+              // Force finish by resetting time
+              textEditorOpenTime.current = 0;
               finishTextEditing();
             }
           }}

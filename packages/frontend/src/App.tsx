@@ -1,5 +1,18 @@
 import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
-import { DrawingTool, Shape, WhiteboardMessageType, WhiteboardMessage } from '@whiteboard/shared';
+import {
+  Shape,
+  WhiteboardMessageType,
+  WhiteboardMessage,
+  CursorMoveMessage,
+  ScreenShareStartMessage,
+  ScreenShareStopMessage,
+  LaserPointerMessage,
+  ReactionMessage,
+  CallRequestMessage,
+  CallAcceptMessage,
+  CallRejectMessage,
+  CallEndMessage
+} from '@whiteboard/shared';
 import { Whiteboard, WhiteboardRef } from './components/Whiteboard';
 import { Toolbar } from './components/Toolbar';
 import { ConnectionStatus } from './components/ConnectionStatus';
@@ -37,7 +50,6 @@ function AppContent() {
     sendMessage,
     onMessage,
     joinRoom,
-    setOnDataChannelOpen,
     setOnRemoteTrack,
     setGetWhiteboardState,
     setOnInitialStateReceived,
@@ -183,15 +195,15 @@ function AppContent() {
   const messageRoutes = useMemo(
     () => ({
       [WhiteboardMessageType.FILE_AVAILABLE]: handleFileMessage,
-      [WhiteboardMessageType.CURSOR_MOVE]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCursorMove(msg),
-      [WhiteboardMessageType.SCREEN_SHARE_START]: (_fromPeerId: string, msg: WhiteboardMessage) => handleScreenShareStart(msg),
-      [WhiteboardMessageType.SCREEN_SHARE_STOP]: (_fromPeerId: string, msg: WhiteboardMessage) => handleScreenShareStop(msg),
-      [WhiteboardMessageType.LASER_POINTER]: (_fromPeerId: string, msg: WhiteboardMessage) => handleLaserMessage(msg),
-      [WhiteboardMessageType.REACTION]: (_fromPeerId: string, msg: WhiteboardMessage) => handleReactionMessage(msg),
-      [WhiteboardMessageType.CALL_REQUEST]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallRequest(msg),
-      [WhiteboardMessageType.CALL_ACCEPT]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallAccept(msg),
-      [WhiteboardMessageType.CALL_REJECT]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallReject(msg),
-      [WhiteboardMessageType.CALL_END]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallEnd(msg),
+      [WhiteboardMessageType.CURSOR_MOVE]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCursorMove(msg as CursorMoveMessage),
+      [WhiteboardMessageType.SCREEN_SHARE_START]: (_fromPeerId: string, msg: WhiteboardMessage) => handleScreenShareStart(msg as ScreenShareStartMessage),
+      [WhiteboardMessageType.SCREEN_SHARE_STOP]: (_fromPeerId: string, msg: WhiteboardMessage) => handleScreenShareStop(msg as ScreenShareStopMessage),
+      [WhiteboardMessageType.LASER_POINTER]: (_fromPeerId: string, msg: WhiteboardMessage) => handleLaserMessage(msg as LaserPointerMessage),
+      [WhiteboardMessageType.REACTION]: (_fromPeerId: string, msg: WhiteboardMessage) => handleReactionMessage(msg as ReactionMessage),
+      [WhiteboardMessageType.CALL_REQUEST]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallRequest(msg as CallRequestMessage),
+      [WhiteboardMessageType.CALL_ACCEPT]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallAccept(msg as CallAcceptMessage),
+      [WhiteboardMessageType.CALL_REJECT]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallReject(msg as CallRejectMessage),
+      [WhiteboardMessageType.CALL_END]: (_fromPeerId: string, msg: WhiteboardMessage) => handleCallEnd(msg as CallEndMessage),
       [WhiteboardMessageType.DRAW]: (_fromPeerId: string, msg: WhiteboardMessage) => {
         const drawMsg = msg as any;
         addShape(drawMsg.shape, drawMsg.shape.createdBy);

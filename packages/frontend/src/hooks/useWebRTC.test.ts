@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { useWebRTC, UseWebRTCConfig } from './useWebRTC';
 import { SignalingClient } from '../services/signaling-client';
-import { SignalingMessageType, WhiteboardMessageType } from '@whiteboard/shared';
+import { WhiteboardMessageType, SerializablePeerHistory, Shape, DrawingTool } from '@whiteboard/shared';
 
 // Mock WebSocket
 class MockWebSocket {
@@ -91,13 +91,13 @@ global.RTCIceCandidate = class {
 describe('useWebRTC', () => {
   let mockSignalingClient: SignalingClient;
   let config: UseWebRTCConfig;
-  let mockGetWhiteboardState: ReturnType<typeof vi.fn>;
-  let mockOnInitialStateReceived: ReturnType<typeof vi.fn>;
+  let mockGetWhiteboardState: ReturnType<typeof vi.fn<[], Record<string, SerializablePeerHistory>>>;
+  let mockOnInitialStateReceived: ReturnType<typeof vi.fn<[Record<string, SerializablePeerHistory>], void>>;
 
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockGetWhiteboardState = vi.fn(() => ({
+    mockGetWhiteboardState = vi.fn<[], Record<string, SerializablePeerHistory>>(() => ({
       'peer-1': { lines: [], pointer: -1 },
     }));
 
@@ -227,8 +227,17 @@ describe('useWebRTC', () => {
     it('should send initial state when REQUEST_INITIAL_STATE received', async () => {
       await mockSignalingClient.connect();
 
-      const mockState = {
-        'peer-1': { lines: [{ id: 'shape-1' }], pointer: 0 },
+      const mockShape: Shape = {
+        id: 'shape-1',
+        type: DrawingTool.PEN,
+        points: [0, 0],
+        style: { color: '#000', lineWidth: 2, opacity: 1 },
+        createdBy: 'peer-1',
+        createdAt: Date.now(),
+      };
+
+      const mockState: Record<string, SerializablePeerHistory> = {
+        'peer-1': { lines: [mockShape], pointer: 0 },
       };
 
       mockGetWhiteboardState.mockReturnValue(mockState);

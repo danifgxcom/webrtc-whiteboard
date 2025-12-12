@@ -407,7 +407,6 @@ describe('useSignaling', () => {
         expect(result.current.isConnected).toBe(true);
       });
 
-      const firstJoinRoom = result.current.joinRoom;
       const firstSendMessage = result.current.sendMessage;
 
       // Force re-render

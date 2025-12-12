@@ -29,7 +29,7 @@ class MockRTCPeerConnection {
   addIceCandidate = vi.fn(async () => {});
   addTrack = vi.fn(() => ({ track: null } as RTCRtpSender));
   removeTrack = vi.fn();
-  getSenders = vi.fn(() => []);
+  getSenders = vi.fn((): RTCRtpSender[] => []);
   close = vi.fn(() => {
     this.connectionState = 'closed';
   });
@@ -115,7 +115,7 @@ describe('WebRTCManager', () => {
     it('should create new connection if old one is closed', async () => {
       // Create and close connection
       await manager.createOffer('remote-peer-1');
-      const firstPc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const firstPc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
       firstPc.connectionState = 'closed';
 
       // Should create new one
@@ -127,7 +127,7 @@ describe('WebRTCManager', () => {
 
     it('should close peer connection', async () => {
       await manager.createOffer('remote-peer-1');
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
 
       manager.closePeerConnection('remote-peer-1');
 
@@ -139,8 +139,8 @@ describe('WebRTCManager', () => {
       await manager.createOffer('peer-1');
       await manager.createOffer('peer-2');
 
-      const pc1 = manager.getPeerConnection('peer-1') as MockRTCPeerConnection;
-      const pc2 = manager.getPeerConnection('peer-2') as MockRTCPeerConnection;
+      const pc1 = manager.getPeerConnection('peer-1') as unknown as MockRTCPeerConnection;
+      const pc2 = manager.getPeerConnection('peer-2') as unknown as MockRTCPeerConnection;
 
       manager.closeAllConnections();
 
@@ -153,7 +153,7 @@ describe('WebRTCManager', () => {
     it('should create and send offer', async () => {
       await manager.createOffer('remote-peer-1');
 
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
       expect(pc.createOffer).toHaveBeenCalled();
       expect(pc.setLocalDescription).toHaveBeenCalled();
       expect(signalingClient.send).toHaveBeenCalledWith(
@@ -170,7 +170,7 @@ describe('WebRTCManager', () => {
 
       await manager.handleOffer('remote-peer-1', offer);
 
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
       expect(pc.setRemoteDescription).toHaveBeenCalledWith(offer);
       expect(pc.createAnswer).toHaveBeenCalled();
       expect(pc.setLocalDescription).toHaveBeenCalled();
@@ -185,7 +185,7 @@ describe('WebRTCManager', () => {
 
     it('should ignore offer when not in stable state', async () => {
       await manager.createOffer('remote-peer-1');
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
 
       // Set to non-stable state
       pc.signalingState = 'have-local-offer';
@@ -204,13 +204,13 @@ describe('WebRTCManager', () => {
       const answer: RTCSessionDescriptionInit = { type: 'answer', sdp: 'test-answer' };
       await manager.handleAnswer('remote-peer-1', answer);
 
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
       expect(pc.setRemoteDescription).toHaveBeenCalledWith(answer);
     });
 
     it('should ignore answer when not in have-local-offer state', async () => {
       await manager.createOffer('remote-peer-1');
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
 
       // Set to wrong state
       pc.signalingState = 'stable';
@@ -227,7 +227,7 @@ describe('WebRTCManager', () => {
   describe('ICE Candidates', () => {
     it('should handle ICE candidate when remote description is set', async () => {
       await manager.createOffer('remote-peer-1');
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
 
       // Set remote description
       pc.remoteDescription = { type: 'answer', sdp: 'test' } as RTCSessionDescription;
@@ -240,7 +240,7 @@ describe('WebRTCManager', () => {
 
     it('should ignore ICE candidate when remote description not set', async () => {
       await manager.createOffer('remote-peer-1');
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
 
       const candidate: RTCIceCandidateInit = { candidate: 'test-candidate' };
       await manager.handleIceCandidate('remote-peer-1', candidate);
@@ -250,7 +250,7 @@ describe('WebRTCManager', () => {
 
     it('should handle Unknown ufrag errors gracefully', async () => {
       await manager.createOffer('remote-peer-1');
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
       pc.remoteDescription = { type: 'answer', sdp: 'test' } as RTCSessionDescription;
 
       // Mock error
@@ -267,7 +267,7 @@ describe('WebRTCManager', () => {
     it('should create data channel on offer', async () => {
       await manager.createOffer('remote-peer-1');
 
-      const pc = manager.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
       expect(pc.createDataChannel).toHaveBeenCalledWith('data');
     });
 
@@ -304,7 +304,7 @@ describe('WebRTCManager', () => {
     it('should not send data when channel is not open', async () => {
       await manager.createOffer('remote-peer-1');
 
-      const channel = manager.getDataChannel('remote-peer-1') as MockRTCDataChannel;
+      const channel = manager.getDataChannel('remote-peer-1') as unknown as MockRTCDataChannel;
       channel.readyState = 'connecting';
 
       const testData = { type: 'TEST' };
@@ -324,8 +324,8 @@ describe('WebRTCManager', () => {
 
       await manager.addTrack(mockTrack, mockStream);
 
-      const pc1 = manager.getPeerConnection('peer-1') as MockRTCPeerConnection;
-      const pc2 = manager.getPeerConnection('peer-2') as MockRTCPeerConnection;
+      const pc1 = manager.getPeerConnection('peer-1') as unknown as MockRTCPeerConnection;
+      const pc2 = manager.getPeerConnection('peer-2') as unknown as MockRTCPeerConnection;
 
       expect(pc1.addTrack).toHaveBeenCalledWith(mockTrack, mockStream);
       expect(pc2.addTrack).toHaveBeenCalledWith(mockTrack, mockStream);
@@ -333,7 +333,7 @@ describe('WebRTCManager', () => {
 
     it('should not add duplicate track', async () => {
       await manager.createOffer('peer-1');
-      const pc = manager.getPeerConnection('peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('peer-1') as unknown as MockRTCPeerConnection;
 
       const mockTrack = { id: 'track-123' } as MediaStreamTrack;
       const mockStream = {} as MediaStream;
@@ -341,7 +341,7 @@ describe('WebRTCManager', () => {
       // Mock getSenders to return existing track
       pc.getSenders.mockReturnValue([
         { track: mockTrack } as RTCRtpSender
-      ]);
+      ] as RTCRtpSender[]);
 
       await manager.addTrack(mockTrack, mockStream);
 
@@ -350,10 +350,10 @@ describe('WebRTCManager', () => {
 
     it('should remove all tracks from all peers', async () => {
       await manager.createOffer('peer-1');
-      const pc = manager.getPeerConnection('peer-1') as MockRTCPeerConnection;
+      const pc = manager.getPeerConnection('peer-1') as unknown as MockRTCPeerConnection;
 
       const mockSender = { track: {} as MediaStreamTrack };
-      pc.getSenders.mockReturnValue([mockSender as RTCRtpSender]);
+      pc.getSenders.mockReturnValue([mockSender as RTCRtpSender] as RTCRtpSender[]);
 
       await manager.removeAllTracks();
 
@@ -390,7 +390,7 @@ describe('WebRTCManager', () => {
       const managerWithCallback = new WebRTCManager(configWithCallback);
       await managerWithCallback.createOffer('remote-peer-1');
 
-      const pc = managerWithCallback.getPeerConnection('remote-peer-1') as MockRTCPeerConnection;
+      const pc = managerWithCallback.getPeerConnection('remote-peer-1') as unknown as MockRTCPeerConnection;
       const mockTrack = {} as MediaStreamTrack;
       const mockStream = {} as MediaStream;
 
@@ -398,7 +398,7 @@ describe('WebRTCManager', () => {
       pc.ontrack?.({
         track: mockTrack,
         streams: [mockStream],
-      } as RTCTrackEvent);
+      } as unknown as RTCTrackEvent);
 
       expect(onRemoteTrack).toHaveBeenCalledWith('remote-peer-1', mockStream);
 
