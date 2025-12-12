@@ -47,8 +47,9 @@ packages/frontend/
 │   │   └── WhiteboardContext.tsx  # Drawing state, undo/redo
 │   ├── components/                # Componentes React
 │   │   ├── Whiteboard.tsx         # Canvas de dibujo (Konva)
-│   │   ├── Toolbar.tsx            # Barra de herramientas
-│   │   ├── ColorPicker.tsx        # Selector de colores
+│   │   ├── Toolbar.tsx            # Barra de herramientas (con secciones colapsables)
+│   │   ├── AdvancedColorPicker.tsx # Selector de colores avanzado (NEW)
+│   │   ├── AdvancedColorPicker.css # Estilos del color picker (NEW)
 │   │   ├── ThemeSwitcher.tsx      # Cambio de tema
 │   │   ├── PeerList.tsx           # Lista de peers conectados
 │   │   ├── ZoomControls.tsx       # Controles de zoom
@@ -505,19 +506,226 @@ const canvasPos = {
 - Indicar herramienta seleccionada
 - Permitir cambio de herramienta
 - Mostrar atajos de teclado en tooltips
+- Gestionar estado de colapso/expansión de secciones
 
-**Herramientas:**
-- **Pen** (P): Dibujo libre
+**Herramientas de Dibujo:**
+- **Pen** (P): Dibujo libre estándar
+- **Marker**: Trazo semi-transparente (60% opacity, 1.5x width)
+- **Spray**: Aerógrafo con partículas aleatorias
+- **Calligraphy**: Trazo caligráfico (2x width, lineCap square)
 - **Eraser** (E): Borrador
 - **Line** (L): Líneas rectas
-- **Rectangle** (R): Rectángulos (borde y relleno)
-- **Ellipse**: Elipses (borde y relleno)
-- **Text** (T): Insertar texto
-- **Select**: Seleccionar y mover shapes (futuro)
+- **Text** (T): Insertar texto con selector de fuente
+
+**Herramientas de Formas:**
+- **Rectangle** (R): Rectángulos (borde)
+- **Rectangle Filled**: Rectángulos rellenos
+- **Ellipse**: Elipses (borde)
+- **Ellipse Filled**: Elipses rellenas
+
+**Características Avanzadas:**
+
+1. **Advanced Color Picker** (Diciembre 2024):
+   - 5 paletas predefinidas: Basic, Material, Pastel, Earth, Neon
+   - Historial de colores recientes (localStorage, máx. 10)
+   - Picker personalizado con sliders RGB y HSL
+   - Input hexadecimal
+   - Componente colapsable
+
+2. **Secciones Colapsables** (Diciembre 2024):
+   - Cada sección (Drawing Tools, Shapes, Color, Width, History, Actions) puede colapsarse
+   - Estado persistido en localStorage
+   - Indicadores visuales (▶/▼)
+   - UX profesional similar a Photoshop/Figma
+
+**Estructura de Secciones:**
+```typescript
+type SectionName = 'drawing-tools' | 'shapes' | 'color' | 'width' | 'history' | 'actions';
+
+// Estado gestionado con useState + localStorage
+const [collapsedSections, setCollapsedSections] = useState<Set<SectionName>>();
+```
 
 ---
 
-#### 4. **VideoGrid.tsx** - Grid de Videos
+#### 4. **AdvancedColorPicker.tsx** - Selector de Colores Avanzado (Diciembre 2024)
+
+**Responsabilidades:**
+- Proporcionar múltiples métodos de selección de color
+- Gestionar paletas predefinidas
+- Mantener historial de colores recientes
+- Conversiones entre formatos RGB, HSL y Hex
+
+**Características:**
+
+1. **5 Paletas Predefinidas:**
+   ```typescript
+   const PRESET_PALETTES = {
+     basic: ['#000000', '#FFFFFF', '#FF0000', ...], // 8 colores básicos
+     material: ['#F44336', '#E91E63', ...],          // Material Design
+     pastel: ['#FFB3BA', '#FFDFBA', ...],            // Tonos pastel
+     earth: ['#8B4513', '#A0522D', ...],             // Tonos tierra
+     neon: ['#FF006E', '#FB5607', ...]               // Colores neón
+   };
+   ```
+
+2. **Historial de Colores Recientes:**
+   - Almacenamiento en localStorage
+   - Máximo 10 colores
+   - Los colores nuevos se añaden al principio
+   - Duplicados se eliminan automáticamente
+
+3. **Picker Personalizado:**
+   - **Sliders RGB**: Control individual de Rojo, Verde, Azul (0-255)
+   - **Sliders HSL**: Control de Matiz, Saturación, Luminosidad
+   - **Input Hexadecimal**: Entrada manual de código hex (#RRGGBB)
+   - **Vista previa**: Muestra el color actual en tiempo real
+
+4. **Funciones de Conversión:**
+   ```typescript
+   function hexToRgb(hex: string): { r: number; g: number; b: number } | null
+   function rgbToHex(r: number, g: number, b: number): string
+   function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number }
+   function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number }
+   ```
+
+5. **UI Colapsable:**
+   - El picker personalizado puede mostrarse/ocultarse
+   - Botón "Custom Picker" para toggle
+   - Reduce espacio cuando no se necesita
+
+**Integración:**
+```typescript
+// En Toolbar.tsx
+<AdvancedColorPicker
+  selectedColor={selectedColor}
+  onColorChange={onColorChange}
+/>
+```
+
+---
+
+#### 5. **Whiteboard.tsx** - Canvas de Dibujo
+**Tecnología:** Konva.js (librería de canvas React)
+
+**Responsabilidades:**
+- Renderizar todas las shapes (líneas, rectángulos, texto, etc.)
+- Capturar eventos de mouse (mousedown, mousemove, mouseup)
+- Aplicar transformaciones (zoom, pan)
+- Renderizar cursores de otros usuarios
+- Renderizar punteros láser
+- Manejar dibujo en progreso
+
+**Nuevos Brush Types (Diciembre 2024):**
+
+La aplicación ahora incluye 3 tipos de brush avanzados además del Pen estándar:
+
+1. **Marker (Marcador)**:
+   ```typescript
+   <Line
+     points={shape.points}
+     stroke={shape.style.color}
+     strokeWidth={shape.style.lineWidth * 1.5}  // 50% más ancho
+     tension={0.5}
+     lineCap="round"
+     lineJoin="round"
+     opacity={0.6}  // Semi-transparente
+   />
+   ```
+   - Trazo semi-transparente (60% opacity)
+   - 1.5x el ancho configurado
+   - Ideal para resaltar
+
+2. **Spray (Aerógrafo)**:
+   ```typescript
+   // Renderizado con partículas deterministas
+   const seededRandom = (seed: number) => {
+     const x = Math.sin(seed) * 10000;
+     return x - Math.floor(x);
+   };
+
+   // 5 partículas por punto del trazo
+   for (let i = 0; i < points.length - 1; i += 2) {
+     const x = points[i];
+     const y = points[i + 1];
+     for (let j = 0; j < 5; j++) {
+       const seed = shapeIdHash + i * 1000 + j;
+       const offsetX = (seededRandom(seed) - 0.5) * lineWidth * 2;
+       const offsetY = (seededRandom(seed + 1) - 0.5) * lineWidth * 2;
+       // Renderizar círculo en (x + offsetX, y + offsetY)
+     }
+   }
+   ```
+   - Efecto de aerosol con partículas aleatorias
+   - **Random determinista**: Usa seed basado en shape.id + índice de punto
+   - Previene que las partículas se muevan en re-renders
+   - Opacity variable por partícula (0.3-0.7)
+
+3. **Calligraphy (Caligrafía)**:
+   ```typescript
+   <Line
+     points={shape.points}
+     stroke={shape.style.color}
+     strokeWidth={shape.style.lineWidth * 2}  // Doble de ancho
+     tension={0.3}
+     lineCap="square"  // Puntas cuadradas
+     lineJoin="miter"
+   />
+   ```
+   - Trazo caligráfico con puntas cuadradas
+   - 2x el ancho configurado
+   - Ideal para títulos y énfasis
+
+**Props:**
+```typescript
+interface WhiteboardProps {
+  shapes: Shape[];                    // Todas las shapes a renderizar
+  selectedTool: DrawingTool;          // Herramienta actual
+  drawingStyle: DrawingStyle;         // Color, grosor, etc.
+  onDraw: (shape: Shape) => void;     // Callback al terminar dibujo
+  peerCursors: Map<string, CursorState>; // Cursores de peers
+  peerLasers?: Map<string, LaserPointer>; // Punteros láser
+  zoomTransform?: ZoomPanState;       // Estado de zoom/pan
+  onWheel?: (e) => void;              // Evento de rueda
+  onPanStart?, onPanMove?, onPanEnd?  // Eventos de pan
+  onLaserPointer?: (x, y) => void;    // Callback Shift+Click
+  isPanMode?: boolean;                // Modo pan activo
+}
+```
+
+**Conversión de Coordenadas:**
+```typescript
+// Stage coordinates → Canvas coordinates (para almacenar)
+const canvasPos = {
+  x: (stagePos.x - transform.x) / transform.scale,
+  y: (stagePos.y - transform.y) / transform.scale
+};
+
+// Canvas coordinates → Stage coordinates (para renderizar)
+// Aplicado automáticamente por Konva Stage props: scaleX, scaleY, x, y
+```
+
+**Layers de Konva:**
+```jsx
+<Stage>
+  <Layer>
+    {/* Todas las shapes (dibujos) */}
+    {shapes.map(shape => <ShapeComponent shape={shape} />)}
+  </Layer>
+  <Layer>
+    {/* Cursores de peers */}
+    {Array.from(peerCursors.values()).map(...)}
+  </Layer>
+  <Layer>
+    {/* Punteros láser */}
+    {Array.from(peerLasers?.values() ?? []).map(...)}
+  </Layer>
+</Stage>
+```
+
+---
+
+#### 6. **VideoGrid.tsx** - Grid de Videos
 **Responsabilidades:**
 - Mostrar video local y videos de peers
 - Layout responsive basado en número de participantes
@@ -2096,6 +2304,10 @@ export enum DrawingTool {
   ELLIPSE_FILLED = 'ellipse-filled',
   TEXT = 'text',
   SELECT = 'select',
+  // Nuevos brush types (Diciembre 2024)
+  SPRAY = 'spray',
+  CALLIGRAPHY = 'calligraphy',
+  MARKER = 'marker',
 }
 
 export enum WhiteboardMessageType {
@@ -2141,8 +2353,8 @@ export interface BaseShape {
 }
 
 export interface PathShape extends BaseShape {
-  type: DrawingTool.PEN | DrawingTool.ERASER;
-  points: number[]; // [x1, y1, x2, y2, ...]
+  type: DrawingTool.PEN | DrawingTool.ERASER | DrawingTool.SPRAY | DrawingTool.CALLIGRAPHY | DrawingTool.MARKER;
+  points: number[]; // [x1, y1, x2, y2, ...] formato Konva
 }
 
 export interface LineShape extends BaseShape {
@@ -2322,19 +2534,51 @@ export type WhiteboardMessage =
 
 ## Características Implementadas
 
+### Core Features
 ✅ Dibujo colaborativo en tiempo real
-✅ Múltiples herramientas (Pen, Eraser, Line, Rectangle, Ellipse, Text)
 ✅ Undo/Redo por peer
 ✅ Cursores colaborativos
-✅ Compartir pantalla
+✅ Arquitectura P2P escalable
+
+### Herramientas de Dibujo
+✅ **Pen** - Dibujo libre estándar
+✅ **Marker** - Trazo semi-transparente (Diciembre 2024)
+✅ **Spray** - Aerógrafo con partículas aleatorias (Diciembre 2024)
+✅ **Calligraphy** - Trazo caligráfico (Diciembre 2024)
+✅ **Eraser** - Borrador
+✅ **Line** - Líneas rectas
+✅ **Text** - Insertar texto con selector de fuente
+
+### Herramientas de Formas
+✅ **Rectangle** - Rectángulos (borde y relleno)
+✅ **Ellipse** - Elipses (borde y relleno)
+
+### Sistema de Colores
+✅ **Advanced Color Picker** (Diciembre 2024)
+  - 5 paletas predefinidas (Basic, Material, Pastel, Earth, Neon)
+  - Historial de colores recientes (localStorage)
+  - Sliders RGB y HSL
+  - Input hexadecimal
+
+### UI/UX
+✅ **Toolbar con secciones colapsables** (Diciembre 2024)
+✅ Sistema de temas (Light, Dark, Modern)
+✅ Atajos de teclado
 ✅ Zoom y Pan (local, no sincronizado)
+
+### Colaboración
 ✅ Puntero láser (Shift+Click)
 ✅ Reacciones en tiempo real (emojis flotantes)
 ✅ Video/Audio chat con señalización (accept/reject)
-✅ Sistema de temas (Light, Dark, Modern)
-✅ Atajos de teclado
+✅ Compartir pantalla
 ✅ Subida y descarga de archivos
-✅ Arquitectura P2P escalable
+
+### Arquitectura
+✅ **Context API refactor** (Diciembre 2024)
+  - WebRTCContext para networking
+  - WhiteboardContext para estado de dibujo
+  - Separación de responsabilidades
+  - Mejor testabilidad y mantenibilidad
 
 ---
 
