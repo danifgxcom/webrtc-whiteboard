@@ -116,40 +116,42 @@ export function Toolbar({
             </select>
           </div>
         )}
+      </div>
 
-        <h4 style={{ marginTop: '10px', marginBottom: '5px', fontSize: '12px' }}>Rectangles</h4>
-        <div className="tool-buttons-grid">
+      <div className="toolbar-section">
+        <h3>Shapes</h3>
+        <div className="tool-buttons-large-grid">
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.RECTANGLE ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.RECTANGLE ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.RECTANGLE)}
             title="Rectangle (Border)"
           >
-            ▭
+            <span className="tool-icon">▭</span>
+            <span className="tool-label">Rectangle</span>
           </button>
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.RECTANGLE_FILLED ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.RECTANGLE_FILLED ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.RECTANGLE_FILLED)}
             title="Rectangle (Filled)"
           >
-            ▬
+            <span className="tool-icon">▬</span>
+            <span className="tool-label">Filled Rect</span>
           </button>
-        </div>
-
-        <h4 style={{ marginTop: '10px', marginBottom: '5px', fontSize: '12px' }}>Ellipses</h4>
-        <div className="tool-buttons-grid">
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.ELLIPSE ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.ELLIPSE ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.ELLIPSE)}
             title="Ellipse (Border)"
           >
-            ○
+            <span className="tool-icon">○</span>
+            <span className="tool-label">Ellipse</span>
           </button>
           <button
-            className={`tool-btn ${selectedTool === DrawingTool.ELLIPSE_FILLED ? 'active' : ''}`}
+            className={`tool-btn-large ${selectedTool === DrawingTool.ELLIPSE_FILLED ? 'active' : ''}`}
             onClick={() => onToolChange(DrawingTool.ELLIPSE_FILLED)}
             title="Ellipse (Filled)"
           >
-            ●
+            <span className="tool-icon">●</span>
+            <span className="tool-label">Filled Ellipse</span>
           </button>
         </div>
       </div>
