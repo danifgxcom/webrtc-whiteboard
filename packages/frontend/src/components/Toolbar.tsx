@@ -1,5 +1,6 @@
 import { DrawingTool } from '@whiteboard/shared';
 import { AdvancedColorPicker } from './AdvancedColorPicker';
+import { useState, useEffect } from 'react';
 
 export interface ToolbarProps {
   selectedTool: DrawingTool;
@@ -21,6 +22,10 @@ export interface ToolbarProps {
 const LINE_WIDTHS = [2, 5, 10, 15];
 const FONTS = ['Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Comic Sans MS'];
 
+const SECTIONS_KEY = 'toolbar-collapsed-sections';
+
+type SectionName = 'drawing-tools' | 'shapes' | 'color' | 'width' | 'history' | 'actions';
+
 export function Toolbar({
   selectedTool,
   selectedColor,
@@ -37,10 +42,48 @@ export function Toolbar({
   canUndo,
   canRedo,
 }: ToolbarProps) {
+  // Load collapsed sections from localStorage
+  const [collapsedSections, setCollapsedSections] = useState<Set<SectionName>>(() => {
+    const stored = localStorage.getItem(SECTIONS_KEY);
+    if (stored) {
+      try {
+        return new Set(JSON.parse(stored));
+      } catch {
+        return new Set();
+      }
+    }
+    return new Set();
+  });
+
+  // Save to localStorage whenever collapsedSections changes
+  useEffect(() => {
+    localStorage.setItem(SECTIONS_KEY, JSON.stringify(Array.from(collapsedSections)));
+  }, [collapsedSections]);
+
+  const toggleSection = (section: SectionName) => {
+    setCollapsedSections((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(section)) {
+        newSet.delete(section);
+      } else {
+        newSet.add(section);
+      }
+      return newSet;
+    });
+  };
+
+  const isCollapsed = (section: SectionName) => collapsedSections.has(section);
+
   return (
     <div className="toolbar">
       <div className="toolbar-section">
-        <h3>Drawing Tools</h3>
+        <div className="section-header" onClick={() => toggleSection('drawing-tools')}>
+          <h3>Drawing Tools</h3>
+          <button className="collapse-btn" aria-label="Toggle section">
+            {isCollapsed('drawing-tools') ? '▶' : '▼'}
+          </button>
+        </div>
+        {!isCollapsed('drawing-tools') && (
         <div className="tool-buttons-large-grid">
           <button
             className={`tool-btn-large ${selectedTool === DrawingTool.PEN ? 'active' : ''}`}
@@ -99,9 +142,10 @@ export function Toolbar({
             <span className="tool-label">Text</span>
           </button>
         </div>
+        )}
 
         {/* Font selector appears right below TEXT button */}
-        {selectedTool === DrawingTool.TEXT && onFontFamilyChange && (
+        {!isCollapsed('drawing-tools') && selectedTool === DrawingTool.TEXT && onFontFamilyChange && (
           <div style={{ marginTop: '0.5rem' }}>
             <select
               value={fontFamily}
@@ -119,7 +163,13 @@ export function Toolbar({
       </div>
 
       <div className="toolbar-section">
-        <h3>Shapes</h3>
+        <div className="section-header" onClick={() => toggleSection('shapes')}>
+          <h3>Shapes</h3>
+          <button className="collapse-btn" aria-label="Toggle section">
+            {isCollapsed('shapes') ? '▶' : '▼'}
+          </button>
+        </div>
+        {!isCollapsed('shapes') && (
         <div className="tool-buttons-large-grid">
           <button
             className={`tool-btn-large ${selectedTool === DrawingTool.RECTANGLE ? 'active' : ''}`}
@@ -154,15 +204,29 @@ export function Toolbar({
             <span className="tool-label">Filled Ellipse</span>
           </button>
         </div>
+        )}
       </div>
 
       <div className="toolbar-section">
-        <h3>Color</h3>
-        <AdvancedColorPicker selectedColor={selectedColor} onColorChange={onColorChange} />
+        <div className="section-header" onClick={() => toggleSection('color')}>
+          <h3>Color</h3>
+          <button className="collapse-btn" aria-label="Toggle section">
+            {isCollapsed('color') ? '▶' : '▼'}
+          </button>
+        </div>
+        {!isCollapsed('color') && (
+          <AdvancedColorPicker selectedColor={selectedColor} onColorChange={onColorChange} />
+        )}
       </div>
 
       <div className="toolbar-section">
-        <h3>Width</h3>
+        <div className="section-header" onClick={() => toggleSection('width')}>
+          <h3>Width</h3>
+          <button className="collapse-btn" aria-label="Toggle section">
+            {isCollapsed('width') ? '▶' : '▼'}
+          </button>
+        </div>
+        {!isCollapsed('width') && (
         <div className="line-width-buttons">
           {LINE_WIDTHS.map((width) => (
             <button
@@ -174,10 +238,17 @@ export function Toolbar({
             </button>
           ))}
         </div>
+        )}
       </div>
 
       <div className="toolbar-section">
-        <h3>History</h3>
+        <div className="section-header" onClick={() => toggleSection('history')}>
+          <h3>History</h3>
+          <button className="collapse-btn" aria-label="Toggle section">
+            {isCollapsed('history') ? '▶' : '▼'}
+          </button>
+        </div>
+        {!isCollapsed('history') && (
         <div className="history-buttons">
           <button
             onClick={onUndo}
@@ -196,10 +267,17 @@ export function Toolbar({
             ⎌ Redo
           </button>
         </div>
+        )}
       </div>
 
       <div className="toolbar-section">
-        <h3>Actions</h3>
+        <div className="section-header" onClick={() => toggleSection('actions')}>
+          <h3>Actions</h3>
+          <button className="collapse-btn" aria-label="Toggle section">
+            {isCollapsed('actions') ? '▶' : '▼'}
+          </button>
+        </div>
+        {!isCollapsed('actions') && (
         <div className="action-buttons">
           <button
             onClick={onClear}
@@ -216,6 +294,7 @@ export function Toolbar({
             💾 Export PNG
           </button>
         </div>
+        )}
       </div>
     </div>
   );
