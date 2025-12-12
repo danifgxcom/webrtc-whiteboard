@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Toolbar } from './Toolbar';
-import { DrawingTool } from '@whiteboard/shared';
+import { DrawingTool, BrushShape } from '@whiteboard/shared';
 
 describe('Toolbar', () => {
   const defaultProps = {
@@ -9,10 +9,12 @@ describe('Toolbar', () => {
     selectedColor: '#000000',
     lineWidth: 5,
     fontFamily: 'Arial',
+    brushShape: BrushShape.ROUND,
     onToolChange: vi.fn(),
     onColorChange: vi.fn(),
     onLineWidthChange: vi.fn(),
     onFontFamilyChange: vi.fn(),
+    onBrushShapeChange: vi.fn(),
     onUndo: vi.fn(),
     onRedo: vi.fn(),
     onClear: vi.fn(),
@@ -23,7 +25,7 @@ describe('Toolbar', () => {
 
   it('should render toolbar sections', () => {
     render(<Toolbar {...defaultProps} />);
-    expect(screen.getByText('Tools')).toBeInTheDocument();
+    expect(screen.getByText('Drawing Tools')).toBeInTheDocument();
     expect(screen.getByText('Color')).toBeInTheDocument();
     expect(screen.getByText('Width')).toBeInTheDocument();
   });

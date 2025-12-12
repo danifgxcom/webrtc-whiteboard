@@ -1,5 +1,6 @@
-import { DrawingTool } from '@whiteboard/shared';
+import { DrawingTool, BrushShape } from '@whiteboard/shared';
 import { AdvancedColorPicker } from './AdvancedColorPicker';
+import { BrushSettings } from './BrushSettings';
 import { useState, useEffect } from 'react';
 
 export interface ToolbarProps {
@@ -7,10 +8,12 @@ export interface ToolbarProps {
   selectedColor: string;
   lineWidth: number;
   fontFamily?: string;
+  brushShape: BrushShape;
   onToolChange: (tool: DrawingTool) => void;
   onColorChange: (color: string) => void;
   onLineWidthChange: (width: number) => void;
   onFontFamilyChange?: (font: string) => void;
+  onBrushShapeChange: (shape: BrushShape) => void;
   onUndo: () => void;
   onRedo: () => void;
   onClear: () => void;
@@ -22,6 +25,15 @@ export interface ToolbarProps {
 const LINE_WIDTHS = [2, 5, 10, 15];
 const FONTS = ['Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Comic Sans MS'];
 
+// Herramientas que muestran brush settings
+const BRUSH_TOOLS = [
+  DrawingTool.PEN,
+  DrawingTool.ERASER,
+  DrawingTool.SPRAY,
+  DrawingTool.MARKER,
+  DrawingTool.CALLIGRAPHY,
+] as const;
+
 const SECTIONS_KEY = 'toolbar-collapsed-sections';
 
 type SectionName = 'drawing-tools' | 'shapes' | 'color' | 'width' | 'history' | 'actions';
@@ -31,10 +43,12 @@ export function Toolbar({
   selectedColor,
   lineWidth,
   fontFamily = 'Arial',
+  brushShape,
   onToolChange,
   onColorChange,
   onLineWidthChange,
   onFontFamilyChange,
+  onBrushShapeChange,
   onUndo,
   onRedo,
   onClear,
@@ -159,6 +173,16 @@ export function Toolbar({
               ))}
             </select>
           </div>
+        )}
+
+        {/* Brush settings appear right below brush tool buttons */}
+        {!isCollapsed('drawing-tools') && BRUSH_TOOLS.includes(selectedTool as any) && (
+          <BrushSettings
+            lineWidth={lineWidth}
+            brushShape={brushShape}
+            onBrushShapeChange={onBrushShapeChange}
+            onLineWidthChange={onLineWidthChange}
+          />
         )}
       </div>
 

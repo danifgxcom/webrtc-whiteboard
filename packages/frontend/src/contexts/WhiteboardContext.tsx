@@ -1,5 +1,5 @@
-import { createContext, useContext, ReactNode, useState, useMemo, useCallback } from 'react';
-import { DrawingTool, Shape, SerializablePeerHistory } from '@whiteboard/shared';
+import { createContext, useContext, ReactNode, useState, useMemo, useCallback, useEffect } from 'react';
+import { DrawingTool, Shape, SerializablePeerHistory, BrushShape } from '@whiteboard/shared';
 
 interface PeerHistory {
   lines: Shape[];
@@ -12,6 +12,7 @@ interface WhiteboardContextValue {
   selectedColor: string;
   lineWidth: number;
   fontFamily: string;
+  brushShape: BrushShape;
   isPanMode: boolean;
 
   // Setters
@@ -19,6 +20,7 @@ interface WhiteboardContextValue {
   setSelectedColor: (color: string) => void;
   setLineWidth: (width: number) => void;
   setFontFamily: (font: string) => void;
+  setBrushShape: (shape: BrushShape) => void;
   setIsPanMode: (isPan: boolean) => void;
 
   // History
@@ -54,13 +56,27 @@ interface WhiteboardProviderProps {
   peerId: string;
 }
 
+const BRUSH_SHAPE_KEY = 'whiteboard-brush-shape';
+
 export function WhiteboardProvider({ children, peerId }: WhiteboardProviderProps) {
   // Drawing tools state
   const [selectedTool, setSelectedTool] = useState<DrawingTool>(DrawingTool.PEN);
   const [selectedColor, setSelectedColor] = useState('#000000');
   const [lineWidth, setLineWidth] = useState(5);
   const [fontFamily, setFontFamily] = useState('Arial');
+  const [brushShape, setBrushShape] = useState<BrushShape>(() => {
+    const stored = localStorage.getItem(BRUSH_SHAPE_KEY);
+    if (stored && Object.values(BrushShape).includes(stored as BrushShape)) {
+      return stored as BrushShape;
+    }
+    return BrushShape.ROUND;
+  });
   const [isPanMode, setIsPanMode] = useState(false);
+
+  // Persist brush shape to localStorage
+  useEffect(() => {
+    localStorage.setItem(BRUSH_SHAPE_KEY, brushShape);
+  }, [brushShape]);
 
   // History for undo/redo, per-peer
   const [peerHistories, setPeerHistories] = useState<Map<string, PeerHistory>>(() => {
@@ -226,11 +242,13 @@ export function WhiteboardProvider({ children, peerId }: WhiteboardProviderProps
     selectedColor,
     lineWidth,
     fontFamily,
+    brushShape,
     isPanMode,
     setSelectedTool,
     setSelectedColor,
     setLineWidth,
     setFontFamily,
+    setBrushShape,
     setIsPanMode,
     peerHistories,
     setPeerHistories,

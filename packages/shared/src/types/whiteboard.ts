@@ -18,6 +18,15 @@ export enum DrawingTool {
 }
 
 /**
+ * Brush shape types for drawing tools
+ */
+export enum BrushShape {
+  ROUND = 'round',
+  SQUARE = 'square',
+  FLAT = 'flat',
+}
+
+/**
  * Point on the canvas
  */
 export interface Point {
@@ -35,6 +44,7 @@ export interface DrawingStyle {
   fill?: string; // Fill color for shapes
   fontFamily?: string; // Font family for text
   fontSize?: number; // Font size for text
+  brushShape?: BrushShape; // Brush shape for drawing tools
 }
 
 /**

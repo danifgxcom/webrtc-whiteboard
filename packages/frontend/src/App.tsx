@@ -60,11 +60,13 @@ function AppContent() {
     selectedColor,
     lineWidth,
     fontFamily,
+    brushShape,
     isPanMode,
     setSelectedTool,
     setSelectedColor,
     setLineWidth,
     setFontFamily,
+    setBrushShape,
     setIsPanMode,
     shapes,
     peerHistories,
@@ -325,10 +327,12 @@ function AppContent() {
           selectedColor={selectedColor}
           lineWidth={lineWidth}
           fontFamily={fontFamily}
+          brushShape={brushShape}
           onToolChange={setSelectedTool}
           onColorChange={setSelectedColor}
           onLineWidthChange={setLineWidth}
           onFontFamilyChange={setFontFamily}
+          onBrushShapeChange={setBrushShape}
           onUndo={handleUndo}
           onRedo={handleRedo}
           onClear={handleClear}
@@ -345,6 +349,7 @@ function AppContent() {
             color={selectedColor}
             lineWidth={lineWidth}
             fontFamily={fontFamily}
+            brushShape={brushShape}
             onDrawing={handleDrawing}
             currentDrawings={shapes}
             localPeerId={peerId}

@@ -1,6 +1,6 @@
 import { useRef, useState, forwardRef, useImperativeHandle, useEffect } from 'react';
 import { Stage, Layer, Line, Rect, Ellipse, Text, Circle, Group } from 'react-konva';
-import { DrawingTool, Shape } from '@whiteboard/shared';
+import { DrawingTool, Shape, BrushShape } from '@whiteboard/shared';
 import Konva from 'konva';
 import { PeerCursor } from '../hooks/useCursors';
 import { ZoomPanState } from '../hooks/useZoomPan';
@@ -13,6 +13,7 @@ export interface WhiteboardProps {
   color: string;
   lineWidth: number;
   fontFamily: string;
+  brushShape: BrushShape;
   onDrawing?: (shape: Shape) => void;
   currentDrawings: Shape[];
   localPeerId: string;
@@ -39,6 +40,7 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
   color,
   lineWidth,
   fontFamily,
+  brushShape,
   onDrawing,
   currentDrawings,
   localPeerId,
@@ -206,7 +208,7 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
       setCurrentShape({
         id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
         type: tool,
-        style: { color, lineWidth, opacity: 1 },
+        style: { color, lineWidth, opacity: 1, brushShape },
         createdBy: localPeerId,
         createdAt: Date.now(),
         points: [pos.x, pos.y],
@@ -344,15 +346,20 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
 
   const renderShape = (shape: Shape, key: string) => {
     if (shape.type === DrawingTool.PEN || shape.type === DrawingTool.ERASER) {
+      const shapeBrush = shape.style.brushShape || BrushShape.ROUND;
+      const lineCap = shapeBrush === BrushShape.ROUND ? 'round' : 'square';
+      const lineJoin = shapeBrush === BrushShape.ROUND ? 'round' : shapeBrush === BrushShape.SQUARE ? 'miter' : 'bevel';
+      const strokeWidth = shapeBrush === BrushShape.FLAT ? shape.style.lineWidth * 2.5 : shape.style.lineWidth;
+
       return (
         <Line
           key={key}
           points={shape.points}
           stroke={shape.style.color}
-          strokeWidth={shape.style.lineWidth}
+          strokeWidth={strokeWidth}
           tension={0.5}
-          lineCap="round"
-          lineJoin="round"
+          lineCap={lineCap}
+          lineJoin={lineJoin}
           globalCompositeOperation={
             shape.type === DrawingTool.ERASER ? 'destination-out' : 'source-over'
           }
@@ -361,30 +368,40 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
     }
 
     if (shape.type === DrawingTool.MARKER) {
+      const shapeBrush = shape.style.brushShape || BrushShape.ROUND;
+      const lineCap = shapeBrush === BrushShape.ROUND ? 'round' : 'square';
+      const lineJoin = shapeBrush === BrushShape.ROUND ? 'round' : shapeBrush === BrushShape.SQUARE ? 'miter' : 'bevel';
+      const strokeWidth = shapeBrush === BrushShape.FLAT ? shape.style.lineWidth * 3 : shape.style.lineWidth * 1.5;
+
       return (
         <Line
           key={key}
           points={shape.points}
           stroke={shape.style.color}
-          strokeWidth={shape.style.lineWidth * 1.5}
+          strokeWidth={strokeWidth}
           tension={0.5}
-          lineCap="round"
-          lineJoin="round"
+          lineCap={lineCap}
+          lineJoin={lineJoin}
           opacity={0.6}
         />
       );
     }
 
     if (shape.type === DrawingTool.CALLIGRAPHY) {
+      const shapeBrush = shape.style.brushShape || BrushShape.FLAT;
+      const lineCap = shapeBrush === BrushShape.ROUND ? 'round' : 'square';
+      const lineJoin = shapeBrush === BrushShape.ROUND ? 'round' : shapeBrush === BrushShape.SQUARE ? 'miter' : 'bevel';
+      const strokeWidth = shapeBrush === BrushShape.FLAT ? shape.style.lineWidth * 2.5 : shape.style.lineWidth * 2;
+
       return (
         <Line
           key={key}
           points={shape.points}
           stroke={shape.style.color}
-          strokeWidth={shape.style.lineWidth * 2}
+          strokeWidth={strokeWidth}
           tension={0.3}
-          lineCap="square"
-          lineJoin="miter"
+          lineCap={lineCap}
+          lineJoin={lineJoin}
         />
       );
     }
