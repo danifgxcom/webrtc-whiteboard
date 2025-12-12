@@ -57,6 +57,50 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
   const [currentShape, setCurrentShape] = useState<Shape | null>(null);
   const stageRef = useRef<Konva.Stage>(null);
 
+  // Text editor state
+  const [textEditor, setTextEditor] = useState<{
+    visible: boolean;
+    x: number;
+    y: number;
+    text: string;
+  }>({
+    visible: false,
+    x: 0,
+    y: 0,
+    text: '',
+  });
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Function to create text shape and close editor
+  const finishTextEditing = () => {
+    if (textEditor.text.trim()) {
+      // Convert stage coordinates to canvas coordinates
+      const canvasX = (textEditor.x - (zoomTransform?.x || 0)) / (zoomTransform?.scale || 1);
+      const canvasY = (textEditor.y - (zoomTransform?.y || 0)) / (zoomTransform?.scale || 1);
+
+      const textShape: Shape = {
+        id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
+        type: DrawingTool.TEXT,
+        style: {
+          color,
+          lineWidth,
+          opacity: 1,
+          fontFamily,
+          fontSize: lineWidth * 5, // Scale font size with line width
+        },
+        createdBy: localPeerId,
+        createdAt: Date.now(),
+        x: canvasX,
+        y: canvasY,
+        text: textEditor.text,
+      };
+      if (onDrawing) {
+        onDrawing(textShape);
+      }
+    }
+    setTextEditor({ visible: false, x: 0, y: 0, text: '' });
+  };
+
   useImperativeHandle(ref, () => ({
     exportImage: () => {
       const stage = stageRef.current;
@@ -106,31 +150,19 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
     // Convert stage coordinates to canvas coordinates
     const pos = stageToCanvas(stagePos.x, stagePos.y);
 
-    // For text tool, show input prompt
+    // For text tool, show inline editor
     if (tool === DrawingTool.TEXT) {
-      const text = prompt('Enter text:');
-      if (text) {
-        const textShape: Shape = {
-          id: Date.now().toString() + Math.random().toString(36).substring(2, 9),
-          type: DrawingTool.TEXT,
-          style: {
-            color,
-            lineWidth,
-            opacity: 1,
-            fontFamily,
-            fontSize: lineWidth * 5 // Scale font size with line width
-          },
-          createdBy: localPeerId,
-          createdAt: Date.now(),
-          x: pos.x,
-          y: pos.y,
-          text,
-        };
-        if (onDrawing) {
-          onDrawing(textShape);
-        }
-      }
+      setTextEditor({
+        visible: true,
+        x: stagePos.x,
+        y: stagePos.y,
+        text: '',
+      });
       isDrawing.current = false;
+      // Focus the textarea after state update
+      setTimeout(() => {
+        textAreaRef.current?.focus();
+      }, 0);
       return;
     }
 
@@ -555,6 +587,43 @@ export const Whiteboard = forwardRef<WhiteboardRef, WhiteboardProps>(({
           )}
         </Layer>
       </Stage>
+
+      {/* Inline Text Editor */}
+      {textEditor.visible && (
+        <textarea
+          ref={textAreaRef}
+          value={textEditor.text}
+          onChange={(e) => setTextEditor({ ...textEditor, text: e.target.value })}
+          onBlur={finishTextEditing}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setTextEditor({ visible: false, x: 0, y: 0, text: '' });
+            } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+              finishTextEditing();
+            }
+          }}
+          style={{
+            position: 'absolute',
+            left: `${textEditor.x}px`,
+            top: `${textEditor.y}px`,
+            fontSize: `${lineWidth * 5}px`,
+            fontFamily: fontFamily,
+            color: color,
+            background: 'rgba(255, 255, 255, 0.95)',
+            border: `2px solid ${color}`,
+            borderRadius: '4px',
+            padding: '8px',
+            minWidth: '200px',
+            minHeight: '40px',
+            resize: 'both',
+            outline: 'none',
+            zIndex: 1000,
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+          }}
+          placeholder="Escribe aquí... (Ctrl+Enter para confirmar, Esc para cancelar)"
+          autoFocus
+        />
+      )}
     </div>
   );
 });
