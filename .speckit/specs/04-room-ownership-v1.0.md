@@ -130,9 +130,24 @@ interface Room {
   ownerId: string;
   ownerLastSeen: number; // Timestamp for grace period
   peers: Set<string>;
+  peerHistory: Set<string>; // All peers who ever joined (for lock logic)
   locked: boolean;
   createdAt: number;
-  kickedPeers: Set<string>; // Temporarily banned (session only)
+  kickedPeers: Map<string, KickInfo>; // Banned peers with kick details
+}
+
+interface KickInfo {
+  peerId: string;
+  kickedBy: string;
+  reason: KickReason;
+  timestamp: number;
+}
+
+enum KickReason {
+  DISRUPTIVE = 'Disruptive behavior',
+  INAPPROPRIATE = 'Inappropriate content',
+  SPAM = 'Spam',
+  OTHER = 'Other',
 }
 ```
 
@@ -140,11 +155,13 @@ interface Room {
 ```typescript
 class RoomManager {
   joinRoom(roomId: string, peerId: string): JoinRoomResult;
-  kickPeer(roomId: string, kickerPeerId: string, targetPeerId: string): boolean;
+  kickPeer(roomId: string, kickerPeerId: string, targetPeerId: string, reason: KickReason): boolean;
+  unbanPeer(roomId: string, ownerId: string, targetPeerId: string): boolean;
   lockRoom(roomId: string, ownerId: string, locked: boolean): boolean;
   transferOwnership(roomId: string, currentOwnerId: string, newOwnerId: string): boolean;
   handleOwnerDisconnect(roomId: string, ownerId: string): void;
   canRejoin(roomId: string, peerId: string): boolean;
+  getKickedPeers(roomId: string): KickInfo[];
 }
 ```
 
@@ -161,18 +178,22 @@ class RoomManager {
 ```typescript
 // Client → Server
 type ClientMessage =
-  | { type: 'KICK_PEER'; targetPeerId: string }
+  | { type: 'KICK_PEER'; targetPeerId: string; reason: KickReason }
+  | { type: 'UNBAN_PEER'; targetPeerId: string }
   | { type: 'LOCK_ROOM'; locked: boolean }
-  | { type: 'TRANSFER_OWNERSHIP'; newOwnerId: string };
+  | { type: 'TRANSFER_OWNERSHIP'; newOwnerId: string }
+  | { type: 'GET_KICKED_PEERS' };
 
 // Server → Client
 type ServerMessage =
   | { type: 'JOIN_SUCCESS'; isOwner: boolean; ownerId: string; peers: Peer[] }
   | { type: 'JOIN_REJECTED'; reason: 'room_locked' | 'kicked' }
-  | { type: 'PEER_KICKED'; peerId: string; reason: string }
-  | { type: 'YOU_WERE_KICKED'; reason: string }
+  | { type: 'PEER_LEFT'; peerId: string } // Same for kicked and normal leave
+  | { type: 'YOU_WERE_KICKED'; reason: KickReason }
+  | { type: 'PEER_UNBANNED'; peerId: string }
   | { type: 'ROOM_LOCKED'; locked: boolean }
-  | { type: 'OWNERSHIP_TRANSFERRED'; oldOwnerId: string; newOwnerId: string };
+  | { type: 'OWNERSHIP_TRANSFERRED'; oldOwnerId: string; newOwnerId: string }
+  | { type: 'KICKED_PEERS_LIST'; kickedPeers: KickInfo[] };
 ```
 
 ### FR-03: Frontend Room Settings UI
@@ -604,19 +625,141 @@ describe('RoomManager', () => {
 
 ---
 
-## Open Questions
+## Clarifications (from /speckit.clarify)
 
-- ❓ Should kicked peers' drawings be removed or preserved?
-  - **Decision**: Preserve drawings (they contributed before being removed)
+### 1. Kicked Peer Drawings
+**Decision**: ✅ **A - Preserve all drawings**
+- Kicked peers' drawings remain on canvas
+- Fair approach: they contributed before removal
+- No option to clear their drawings (keeps implementation simple)
 
-- ❓ Should there be a kick reason/message?
-  - **Decision**: v1.0 no reason, future enhancement
+### 2. Kick Reason/Message
+**Decision**: ✅ **C - Predefined reasons dropdown**
+- Owner selects from predefined reasons when kicking
+- Reasons: "Disruptive behavior", "Inappropriate content", "Spam", "Other"
+- Reason shown to kicked peer in notification
+- Helps kicked peer understand why (educational/feedback)
 
-- ❓ Grace period duration (5 min, 10 min, configurable)?
-  - **Decision**: 5 minutes, hardcoded for v1.0
+**Updated UI**:
+```
+┌────────────────────────────┐
+│ Remove Alice from room?    │
+│                            │
+│ Reason:                    │
+│ [Disruptive behavior ▼]    │
+│                            │
+│ [Cancel] [Kick]            │
+└────────────────────────────┘
+```
 
-- ❓ Can kicked peers join a different room with same participants?
-  - **Decision**: Yes, kick is room-specific, not peer-specific
+### 3. Grace Period Duration
+**Decision**: ✅ **A - Fixed 5 minutes**
+- Hardcoded 5-minute grace period
+- No configuration UI needed
+- Reasonable balance: forgiving for network issues, not too long
+- Can be made configurable in future version if needed
+
+### 4. Multiple Kicks Scenario
+**Decision**: ✅ **C - Confirmation on multiple rapid kicks**
+- If owner kicks 3+ peers within 30 seconds, show warning
+- Warning: "You've removed 3 people in 30 seconds. Continue removing peers?"
+- Prevents accidental spam-kicking
+- Allows intentional batch moderation if confirmed
+
+**Implementation**:
+```typescript
+class KickRateLimiter {
+  private kickTimestamps: number[] = [];
+
+  shouldWarn(): boolean {
+    const now = Date.now();
+    const recentKicks = this.kickTimestamps.filter(ts => now - ts < 30000);
+    return recentKicks.length >= 3;
+  }
+}
+```
+
+### 5. Kicked Peer Rejoining
+**Decision**: ✅ **D - Owner can manually unban from settings**
+- Kicked peers cannot rejoin by default
+- Room Settings shows "Banned Peers" section (if any)
+- Owner can click "Allow to rejoin" to remove from ban list
+- Useful for accidental kicks or reformed behavior
+
+**Updated Room Settings UI**:
+```
+┌─────────────────────────────┐
+│ Room Settings               │
+├─────────────────────────────┤
+│ Peers (3)                   │
+│ 👑 You (Owner)              │
+│ 👤 Alice      [Kick ❌]     │
+│ 👤 Bob        [Kick ❌]     │
+├─────────────────────────────┤
+│ Banned Peers (1)            │
+│ 👤 Carol   [Allow Rejoin ✓] │
+├─────────────────────────────┤
+│ [🔓 Lock Room]              │
+└─────────────────────────────┘
+```
+
+### 6. Room Lock with Disconnected Peers
+**Decision**: ✅ **A - Existing peers can rejoin even if locked**
+- Lock only affects NEW peers who were never in the room
+- Peers who were in room before lock can rejoin (within their own grace period)
+- Prevents locking out someone with network issues
+- "Lock" means "no new strangers", not "fortress mode"
+
+**Implementation**:
+```typescript
+joinRoom(roomId, peerId): JoinRoomResult {
+  const room = this.rooms.get(roomId);
+
+  // Check if peer was ever in this room
+  const wasPreviouslyInRoom = room.peerHistory.has(peerId);
+
+  if (room.locked && !wasPreviouslyInRoom && !room.kickedPeers.has(peerId)) {
+    return { success: false, reason: 'room_locked' };
+  }
+  // ...
+}
+```
+
+### 7. Ownership Transfer UI
+**Decision**: ✅ **A - Dropdown + Transfer button**
+- Simple, explicit dropdown to select new owner
+- Dedicated "Transfer Ownership" button
+- Clear action, hard to trigger accidentally
+- Familiar UI pattern
+
+### 8. Kick Notification Detail
+**Decision**: ✅ **A - Simple notification (like disconnect)**
+- To other peers: "Alice left the room" (same as normal disconnect)
+- Privacy-focused: kicked peer not publicly shamed
+- Only kicked peer sees: "You were removed by the owner. Reason: [reason]"
+- Owner knows they kicked, others see normal departure
+
+**Rationale**:
+- Preserves peer dignity
+- Prevents drama/questions from other peers
+- Kicked peer gets private feedback
+
+### 9. Owner Visual Indicators
+**Decision**: ✅ **A - Crown only in Room Settings**
+- Crown icon 👑 appears only in Room Settings peer list
+- No crown on video thumbnails, cursors, or header
+- Keeps UI clean and uncluttered
+- Ownership is relevant for moderation, not constant display
+
+### 10. Malicious Owner Protection
+**Decision**: ✅ **A - Trust first joiner model, peers can leave**
+- No vote-to-kick-owner mechanism
+- Philosophy: First person creates the room, it's their session
+- Peers unhappy with owner can simply leave and create new room
+- Simple model, no complex governance needed
+- Aligned with constitution principle: "Simplicity first"
+
+**Escape mechanism**: Peers can copy room link, leave, create new room, invite others
 
 ---
 
@@ -634,4 +777,6 @@ See: [.speckit/plans/phase4-security-implementation.md](../plans/phase4-security
 ---
 
 **Last Updated**: 2024-12-13
+**Clarified**: 2024-12-13 (via /speckit.clarify)
+**Status**: Ready for planning (/speckit.plan)
 **Next Review**: After implementation and user feedback
