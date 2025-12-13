@@ -120,9 +120,125 @@ Update the spec and plan, then create tasks. Major architecture changes may warr
 
 ---
 
-## Working with AI Coding Agents (Claude Code)
+## Working with GitHub Spec Kit (Official)
 
-This spec structure is designed to work seamlessly with AI coding agents like Claude Code. Here's how to use it:
+This project follows GitHub Spec Kit methodology for spec-driven development with AI agents.
+
+### Official Spec Kit CLI
+
+**Installation** (first time):
+```bash
+uvx --from git+https://github.com/github/spec-kit.git specify init .
+```
+
+When initializing, specify your AI agent:
+```bash
+specify init . --ai claude    # For Claude Code
+specify init . --ai copilot   # For GitHub Copilot
+specify init . --ai gemini    # For Gemini CLI
+```
+
+### Official Slash Commands
+
+GitHub Spec Kit provides slash commands you use directly in Claude Code or other AI agents:
+
+| Command | Purpose | When to Use |
+|---------|---------|-------------|
+| `/speckit.constitution` | Define project principles | First step, sets non-negotiable rules |
+| `/speckit.specify` or `/specify` | Create feature specification | Describe WHAT and WHY you're building |
+| `/speckit.clarify` | Resolve ambiguities | When spec has unclear requirements |
+| `/speckit.checklist` | Validate specification | Before moving to planning phase |
+| `/speckit.plan` or `/plan` | Create technical plan | Specify HOW: tech stack, architecture |
+| `/speckit.analyze` | Audit implementation plan | Ensure consistency with spec |
+| `/speckit.tasks` or `/tasks` | Generate task breakdown | Create actionable work items |
+| `/speckit.implement` | Execute implementation | Start coding based on tasks |
+
+### Official Spec Kit Workflow
+
+```
+1. YOU: /speckit.constitution
+   ↓
+   CLAUDE: Creates constitution defining project principles
+
+2. YOU: /speckit.specify
+   "I want to add room ownership with kick functionality"
+   ↓
+   CLAUDE: Creates detailed specification (what/why)
+
+3. YOU: /speckit.clarify
+   ↓
+   CLAUDE: Asks questions to resolve ambiguities
+
+4. YOU: /speckit.plan
+   ↓
+   CLAUDE: Creates technical implementation plan (how)
+
+5. YOU: /speckit.tasks
+   ↓
+   CLAUDE: Breaks plan into actionable tasks
+
+6. YOU: /speckit.implement
+   ↓
+   CLAUDE: Implements tasks, writes code, tests
+```
+
+### Example: Adding Security (Official Way)
+
+```bash
+# In Claude Code, use slash commands:
+
+You: /speckit.specify
+     "Add input validation to prevent XSS and DoS attacks from malicious peers"
+
+Claude: [Creates .speckit/specs/05-security-v2.0.md with requirements]
+        "Specification created. Ready to clarify?"
+
+You: /speckit.clarify
+
+Claude: [Asks questions like:]
+        "- Should validation happen client-side, server-side, or both?
+         - What's the maximum allowed points array size?
+         - Should we rate-limit at message level or peer level?"
+
+You: [Answer questions]
+
+Claude: [Updates spec with clarifications]
+
+You: /speckit.plan
+
+Claude: [Creates .speckit/plans/security-implementation.md]
+        "Technical plan created. Stack: DOMPurify, RateLimiter class,
+         backend room management. Ready to analyze?"
+
+You: /speckit.analyze
+
+Claude: [Validates plan against spec]
+        "✅ All requirements addressed
+         ✅ No conflicts with constitution
+         Ready to create tasks?"
+
+You: /speckit.tasks
+
+Claude: [Creates task files in .speckit/tasks/]
+        "Created 6 tasks:
+         001-setup-validation-module.md
+         002-create-rate-limiter.md
+         003-integrate-validation.md
+         004-room-ownership-backend.md
+         005-room-settings-ui.md
+         006-csp-headers.md"
+
+You: /speckit.implement
+
+Claude: [Implements all tasks, writes tests, commits]
+        "Implementation complete! All tests passing ✅"
+```
+
+---
+
+## Alternative: Manual Workflow (Without Spec Kit CLI)
+
+If you prefer not to use the Spec Kit CLI, you can work directly with spec files:
 
 ### Starting a New Implementation
 
@@ -597,4 +713,4 @@ When contributing new features:
 
 ---
 
-**Last Updated**: 2024-12-13 (Added Claude Code integration guide)
+**Last Updated**: 2024-12-13 (Updated with official GitHub Spec Kit commands)
