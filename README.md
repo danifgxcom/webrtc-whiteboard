@@ -1,16 +1,44 @@
 # WebRTC Whiteboard
 
-A real-time collaborative whiteboard application built with WebRTC for peer-to-peer communication in LAN environments. This project features high-quality code, comprehensive testing, and efficient architecture.
+A real-time collaborative whiteboard application built with WebRTC for peer-to-peer communication in LAN environments. Features comprehensive drawing tools, file sharing, video/audio calls, and advanced collaboration features.
 
 ## Features
 
-- **Real-time Collaboration**: Multiple users can draw simultaneously on the same whiteboard
+### Drawing & Collaboration
+- **Advanced Drawing Tools**:
+  - Pen, Marker (semi-transparent), Spray/Airbrush, Calligraphy pen, Eraser
+  - Customizable brush shapes (Round, Square, Flat/Chisel)
+  - Size slider (1-50px) with real-time preview
+  - Advanced color picker with custom colors and recent colors
+- **Shape Tools**: Rectangle, Filled Rectangle, Ellipse, Filled Ellipse, Line
+- **Text Tool**: Inline text editor with customizable fonts (Arial, Times New Roman, Courier New, Georgia, Verdana, Comic Sans MS)
+- **Undo/Redo**: Full history with per-peer tracking
+- **Export**: Save whiteboard as PNG image
+
+### Real-time Collaboration
 - **WebRTC P2P**: Direct peer-to-peer communication with low latency (perfect for LAN)
-- **Drawing Tools**: Pen, eraser with customizable colors and line widths
 - **Room-based Sessions**: Multiple isolated whiteboard sessions
+- **Cursor Tracking**: See other users' cursors in real-time with peer IDs
+- **Laser Pointer**: Temporary presentation pointer (Shift+Click)
+- **Reactions**: Send emoji reactions that float across the screen
+
+### Communication
+- **Video/Audio Calls**: Built-in video conferencing with multiple participants
+- **File Sharing**: P2P file transfer via WebRTC data channels
+- **Screen Sharing**: Share your screen with other participants
+
+### UI/UX
+- **Zoom & Pan**: Zoom in/out and pan around the canvas
+- **Collapsible Sections**: Organize toolbar sections (Drawing Tools, Shapes, Color, History, Actions)
+- **Dark/Light Theme**: Theme switcher for user preference
+- **Keyboard Shortcuts**: Fast tool switching and actions
+- **Contextual Controls**: Brush settings appear only when relevant tools are selected
+
+### Code Quality
 - **TypeScript**: Fully typed codebase for better developer experience
-- **Testing**: Unit tests with >70% coverage across all packages
+- **Testing**: Comprehensive unit tests with Vitest and Jest
 - **Monorepo Architecture**: Clean separation of concerns with shared types
+- **Context API**: Efficient state management with React Context
 
 ## Architecture
 
@@ -30,7 +58,8 @@ packages/
 - Vite (build tool)
 - Konva.js (canvas library)
 - Vitest (testing)
-- WebRTC (peer connections)
+- WebRTC (peer connections & data channels)
+- React Context API (state management)
 
 **Backend:**
 - Node.js + TypeScript
@@ -40,8 +69,7 @@ packages/
 
 **Shared:**
 - TypeScript types and interfaces
-- Validation utilities
-- ID generators
+- Shared enums and utilities
 
 ## Prerequisites
 
@@ -154,29 +182,19 @@ pnpm dev
 
 The application automatically creates a room when you first load it. To invite others:
 
-1. Click the "Copy Link" button in the header
+1. Click the "📋 Copy Link" button in the header
 2. Share the link with people on your LAN
 3. They'll join the same whiteboard session
 
-## Code Quality
+## Keyboard Shortcuts
 
-### Linting
-
-```bash
-pnpm lint
-```
-
-### Formatting
-
-```bash
-pnpm format
-```
-
-### Type Checking
-
-```bash
-pnpm type-check
-```
+- **Ctrl+Z / Cmd+Z**: Undo
+- **Ctrl+Y / Cmd+Y**: Redo
+- **Space**: Toggle pan mode
+- **Shift+Click**: Laser pointer
+- **+/-**: Zoom in/out
+- **0**: Reset zoom
+- **Escape**: Cancel text editing
 
 ## Project Structure
 
@@ -187,11 +205,9 @@ webrtcidea/
 │   │   ├── src/
 │   │   │   ├── types/           # TypeScript type definitions
 │   │   │   │   ├── signaling.ts
-│   │   │   │   ├── whiteboard.ts
+│   │   │   │   ├── whiteboard.ts (DrawingTool, BrushShape, etc.)
 │   │   │   │   └── peer.ts
 │   │   │   └── utils/           # Utility functions
-│   │   │       ├── validation.ts
-│   │   │       └── id-generator.ts
 │   │   └── package.json
 │   │
 │   ├── backend/
@@ -209,14 +225,35 @@ webrtcidea/
 │       │   ├── components/      # React components
 │       │   │   ├── Whiteboard.tsx
 │       │   │   ├── Toolbar.tsx
-│       │   │   └── ConnectionStatus.tsx
+│       │   │   ├── BrushSettings.tsx
+│       │   │   ├── AdvancedColorPicker.tsx
+│       │   │   ├── ConnectionStatus.tsx
+│       │   │   ├── FileSharing.tsx
+│       │   │   ├── VideoGrid.tsx
+│       │   │   ├── ScreenShareViewer.tsx
+│       │   │   ├── ZoomControls.tsx
+│       │   │   ├── LaserPointerButton.tsx
+│       │   │   ├── ThemeSwitcher.tsx
+│       │   │   ├── ReactionPicker.tsx
+│       │   │   └── CallNotification.tsx
+│       │   ├── contexts/        # React Context providers
+│       │   │   ├── WebRTCContext.tsx
+│       │   │   └── WhiteboardContext.tsx
 │       │   ├── hooks/           # Custom React hooks
 │       │   │   ├── useSignaling.ts
-│       │   │   └── useWebRTC.ts
+│       │   │   ├── useWebRTC.ts
+│       │   │   ├── useFileSharing.ts
+│       │   │   ├── useCursors.ts
+│       │   │   ├── useScreenShare.ts
+│       │   │   ├── useZoomPan.ts
+│       │   │   ├── useLaserPointer.ts
+│       │   │   ├── useReactions.ts
+│       │   │   ├── useVideoAudio.ts
+│       │   │   ├── useKeyboardShortcuts.ts
+│       │   │   └── useMessageRouter.ts
 │       │   ├── services/        # Service layer
 │       │   │   ├── signaling-client.ts
 │       │   │   └── webrtc-manager.ts
-│       │   ├── config/          # Configuration
 │       │   ├── App.tsx          # Main app component
 │       │   └── main.tsx         # Entry point
 │       └── package.json
@@ -224,6 +261,7 @@ webrtcidea/
 ├── pnpm-workspace.yaml
 ├── package.json
 ├── tsconfig.json
+├── LICENSE
 └── README.md
 ```
 
@@ -248,30 +286,93 @@ VITE_SIGNALING_SERVER_URL=ws://localhost:3001
 
 1. **Signaling**: The backend WebSocket server handles signaling messages (offer/answer/ICE candidates) between peers
 2. **WebRTC**: Once peers exchange signaling data, they establish direct P2P connections via WebRTC
-3. **Data Channels**: Drawing actions are sent through WebRTC data channels (not through the server)
+3. **Data Channels**: Drawing actions, file transfers, and messages are sent through WebRTC data channels (not through the server)
 4. **Canvas**: The frontend uses Konva.js to render the whiteboard and handle drawing interactions
+5. **State Management**: React Context API manages whiteboard state, peer histories, and tool settings
+6. **Persistence**: User preferences (brush shape, theme, collapsed sections) are saved to localStorage
+
+## Drawing Tools Details
+
+### Brush Tools (with Shape Customization)
+- **Pen**: Standard drawing tool with customizable shape and size
+- **Marker**: Semi-transparent (60% opacity) for highlighting, with wider stroke (1.5x)
+- **Spray/Airbrush**: Creates particle effect with deterministic randomness
+- **Calligraphy**: Angled pen effect with lower tension (0.3), defaults to flat shape
+- **Eraser**: Uses destination-out composite operation to erase
+
+### Brush Shapes
+- **Round**: Smooth, rounded strokes (lineCap: round, lineJoin: round)
+- **Square**: Sharp corners (lineCap: square, lineJoin: miter)
+- **Flat/Chisel**: Wide, flat brush (lineCap: square, lineJoin: bevel, 2.5-3x wider)
+
+### Shape Tools
+- **Line**: Straight line with rounded caps
+- **Rectangle**: Border-only rectangle
+- **Filled Rectangle**: Solid filled rectangle
+- **Ellipse**: Border-only ellipse
+- **Filled Ellipse**: Solid filled ellipse
+
+### Text Tool
+- Inline editor with Ctrl+Enter to confirm, Escape to cancel
+- Customizable font family
+- Font size scales with line width (5x multiplier)
+- Real-time preview with selected color
+
+## Code Quality
+
+### Linting
+
+```bash
+pnpm lint
+```
+
+### Type Checking
+
+```bash
+pnpm type-check
+```
+
+### Security
+
+Check for vulnerabilities:
+```bash
+pnpm audit
+```
 
 ## Future Enhancements
 
-- [ ] Shape tools (rectangle, circle, line)
-- [ ] Text tool
-- [ ] Undo/Redo functionality
-- [ ] Clear canvas
-- [ ] File sharing via WebRTC
-- [ ] Cursor tracking (show other users' cursors)
-- [ ] Voice/Video chat
-- [ ] Save/Export whiteboard as image
-- [ ] Persistent storage of whiteboard state
+- [ ] Selection tool (move/resize/delete shapes)
+- [ ] Layer system
+- [ ] Persistent storage of whiteboard state (database)
+- [ ] Image import/paste
+- [ ] Collaborative shape editing
+- [ ] More brush effects (watercolor, pencil, etc.)
+- [ ] Custom color palettes
+- [ ] Whiteboard templates
 
 ## License
 
-MIT
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+
+This work is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+
+**You are free to:**
+- Share — copy and redistribute the material in any medium or format
+- Adapt — remix, transform, and build upon the material
+
+**Under the following terms:**
+- Attribution — You must give appropriate credit
+- NonCommercial — You may not use the material for commercial purposes
+- ShareAlike — If you remix, transform, or build upon the material, you must distribute your contributions under the same license
+
+See the [LICENSE](LICENSE) file for details.
 
 ## Contributing
 
 Contributions are welcome! Please ensure:
 - All tests pass (`pnpm test`)
-- Code is properly formatted (`pnpm format`)
+- Code is properly typed (TypeScript)
 - No linting errors (`pnpm lint`)
 - Type checking passes (`pnpm type-check`)
-# webrtc-whiteboard
+- Follow existing code style and patterns
+- Add tests for new features

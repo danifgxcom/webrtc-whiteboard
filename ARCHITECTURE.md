@@ -532,8 +532,15 @@ const canvasPos = {
    - Input hexadecimal
    - Componente colapsable
 
-2. **Secciones Colapsables** (Diciembre 2024):
-   - Cada sección (Drawing Tools, Shapes, Color, Width, History, Actions) puede colapsarse
+2. **Brush Settings** (Diciembre 2024):
+   - Selector de tamaño con slider (1-50px) y preview en tiempo real
+   - Selector de forma del pincel: Round, Square, Flat/Chisel
+   - Aparece contextualmente solo con herramientas de brush (PEN, ERASER, SPRAY, MARKER, CALLIGRAPHY)
+   - Preview visual del tamaño y forma actual
+   - Estado de forma persistido en localStorage
+
+3. **Secciones Colapsables** (Diciembre 2024):
+   - Cada sección (Drawing Tools, Shapes, Color, History, Actions) puede colapsarse
    - Estado persistido en localStorage
    - Indicadores visuales (▶/▼)
    - UX profesional similar a Photoshop/Figma
@@ -618,23 +625,31 @@ const [collapsedSections, setCollapsedSections] = useState<Set<SectionName>>();
 
 **Nuevos Brush Types (Diciembre 2024):**
 
-La aplicación ahora incluye 3 tipos de brush avanzados además del Pen estándar:
+La aplicación ahora incluye 3 tipos de brush avanzados además del Pen estándar, y todos soportan customización de forma (BrushShape):
 
 1. **Marker (Marcador)**:
    ```typescript
+   const shapeBrush = shape.style.brushShape || BrushShape.ROUND;
+   const lineCap = shapeBrush === BrushShape.ROUND ? 'round' : 'square';
+   const lineJoin = shapeBrush === BrushShape.ROUND ? 'round' :
+                    shapeBrush === BrushShape.SQUARE ? 'miter' : 'bevel';
+   const strokeWidth = shapeBrush === BrushShape.FLAT ?
+                      shape.style.lineWidth * 3 : shape.style.lineWidth * 1.5;
+
    <Line
      points={shape.points}
      stroke={shape.style.color}
-     strokeWidth={shape.style.lineWidth * 1.5}  // 50% más ancho
+     strokeWidth={strokeWidth}
      tension={0.5}
-     lineCap="round"
-     lineJoin="round"
+     lineCap={lineCap}
+     lineJoin={lineJoin}
      opacity={0.6}  // Semi-transparente
    />
    ```
    - Trazo semi-transparente (60% opacity)
-   - 1.5x el ancho configurado
+   - 1.5x el ancho configurado (3x con forma FLAT)
    - Ideal para resaltar
+   - Soporta las 3 formas de pincel
 
 2. **Spray (Aerógrafo)**:
    ```typescript
@@ -663,18 +678,72 @@ La aplicación ahora incluye 3 tipos de brush avanzados además del Pen estánda
 
 3. **Calligraphy (Caligrafía)**:
    ```typescript
+   const shapeBrush = shape.style.brushShape || BrushShape.FLAT; // Default FLAT
+   const lineCap = shapeBrush === BrushShape.ROUND ? 'round' : 'square';
+   const lineJoin = shapeBrush === BrushShape.ROUND ? 'round' :
+                    shapeBrush === BrushShape.SQUARE ? 'miter' : 'bevel';
+   const strokeWidth = shapeBrush === BrushShape.FLAT ?
+                      shape.style.lineWidth * 2.5 : shape.style.lineWidth * 2;
+
    <Line
      points={shape.points}
      stroke={shape.style.color}
-     strokeWidth={shape.style.lineWidth * 2}  // Doble de ancho
+     strokeWidth={strokeWidth}
      tension={0.3}
-     lineCap="square"  // Puntas cuadradas
-     lineJoin="miter"
+     lineCap={lineCap}
+     lineJoin={lineJoin}
    />
    ```
-   - Trazo caligráfico con puntas cuadradas
-   - 2x el ancho configurado
+   - Trazo caligráfico con puntas configurables
+   - 2x el ancho configurado (2.5x con forma FLAT)
+   - Por defecto usa forma FLAT (ideal para caligrafía)
    - Ideal para títulos y énfasis
+
+4. **Pen y Eraser**:
+   ```typescript
+   const shapeBrush = shape.style.brushShape || BrushShape.ROUND;
+   const lineCap = shapeBrush === BrushShape.ROUND ? 'round' : 'square';
+   const lineJoin = shapeBrush === BrushShape.ROUND ? 'round' :
+                    shapeBrush === BrushShape.SQUARE ? 'miter' : 'bevel';
+   const strokeWidth = shapeBrush === BrushShape.FLAT ?
+                      shape.style.lineWidth * 2.5 : shape.style.lineWidth;
+
+   <Line
+     points={shape.points}
+     stroke={shape.style.color}
+     strokeWidth={strokeWidth}
+     tension={0.5}
+     lineCap={lineCap}
+     lineJoin={lineJoin}
+     globalCompositeOperation={
+       shape.type === DrawingTool.ERASER ? 'destination-out' : 'source-over'
+     }
+   />
+   ```
+   - Soporte completo para las 3 formas de pincel
+   - El borrador usa 'destination-out' para borrar píxeles
+
+**Brush Shapes:**
+
+Las formas del pincel afectan el aspecto de los trazos mediante propiedades de Konva:
+
+- **ROUND (Redondo)**:
+  - `lineCap: 'round'` - Extremos redondeados
+  - `lineJoin: 'round'` - Uniones suaves
+  - `strokeWidth: normal` - Sin modificación
+  - Efecto: Trazos suaves y orgánicos
+
+- **SQUARE (Cuadrado)**:
+  - `lineCap: 'square'` - Extremos cuadrados
+  - `lineJoin: 'miter'` - Uniones afiladas
+  - `strokeWidth: normal` - Sin modificación
+  - Efecto: Trazos con esquinas precisas
+
+- **FLAT (Plano/Cincel)**:
+  - `lineCap: 'square'` - Extremos cuadrados
+  - `lineJoin: 'bevel'` - Uniones biseladas
+  - `strokeWidth: 2.5-3x` - Mucho más ancho
+  - Efecto: Pincel plano tipo marcador o pincel caligráfico
 
 **Props:**
 ```typescript
@@ -2310,6 +2379,13 @@ export enum DrawingTool {
   MARKER = 'marker',
 }
 
+export enum BrushShape {
+  ROUND = 'round',   // Trazos suaves y redondeados
+  SQUARE = 'square', // Esquinas afiladas
+  FLAT = 'flat',     // Pincel plano/cincel (más ancho)
+}
+
+
 export enum WhiteboardMessageType {
   DRAW = 'draw',
   UNDO_REDO_POINTER_UPDATE = 'undo-redo-pointer-update',
@@ -2342,6 +2418,7 @@ export interface DrawingStyle {
   fill?: string;
   fontFamily?: string;
   fontSize?: number;
+  brushShape?: BrushShape; // Forma del pincel (Diciembre 2024)
 }
 
 export interface BaseShape {
