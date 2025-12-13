@@ -120,6 +120,238 @@ Update the spec and plan, then create tasks. Major architecture changes may warr
 
 ---
 
+## Working with AI Coding Agents (Claude Code)
+
+This spec structure is designed to work seamlessly with AI coding agents like Claude Code. Here's how to use it:
+
+### Starting a New Implementation
+
+**Option 1: Implement a Full Spec**
+
+```
+You: "Please implement the security spec at .speckit/specs/05-security-v2.0.md
+following the plan at .speckit/plans/phase4-security-implementation.md"
+```
+
+Claude will:
+1. Read the spec to understand requirements
+2. Read the plan for implementation details
+3. Create the necessary files with code
+4. Write tests as specified
+5. Update the spec status to ✅ when complete
+
+**Option 2: Implement a Single Task**
+
+```
+You: "Please complete task .speckit/tasks/001-setup-validation-module.md"
+```
+
+Claude will:
+1. Read the task file
+2. Reference the parent spec and plan
+3. Implement exactly what's in the acceptance criteria
+4. Run tests to verify completion
+5. Mark the task as ✅ Done
+
+**Option 3: Create a New Spec**
+
+```
+You: "I want to add a selection tool to move and resize shapes.
+Please create a spec following the template in .speckit/README.md"
+```
+
+Claude will:
+1. Read the constitution to ensure alignment
+2. Create `specs/08-selection-tool-v1.0.md`
+3. Define functional requirements, acceptance criteria
+4. Create a corresponding plan file
+5. Break it down into tasks
+
+### Workflow Examples
+
+#### Example 1: Implementing Security (Full Spec)
+
+```bash
+# Step 1: Ask Claude to implement the spec
+You: "Implement .speckit/specs/05-security-v2.0.md starting with Week 1 tasks"
+
+# Claude will create:
+# - packages/shared/src/utils/validation.ts
+# - packages/shared/src/utils/validation.test.ts
+# - packages/frontend/src/utils/rate-limiter.ts
+# - Integration in useMessageRouter.ts
+# - Run tests and verify coverage
+
+# Step 2: Review and test
+You: "Run the validation tests and show me coverage"
+
+# Step 3: Continue with next phase
+You: "Now implement Week 2 of the security plan (Room Ownership)"
+```
+
+#### Example 2: Implementing a Single Task
+
+```bash
+You: "Complete .speckit/tasks/001-setup-validation-module.md"
+
+# Claude will:
+# 1. Read task acceptance criteria
+# 2. Install dompurify dependency
+# 3. Create validation.ts with all rules
+# 4. Write comprehensive tests
+# 5. Export from shared package index
+# 6. Verify tests pass
+# 7. Report completion
+```
+
+#### Example 3: Creating a New Feature Spec
+
+```bash
+You: "I want to add undo/redo for video call actions. Create a spec for this."
+
+# Claude will:
+# 1. Read constitution to understand project principles
+# 2. Review existing undo/redo implementation
+# 3. Create specs/09-video-undo-redo-v1.0.md with:
+#    - Functional requirements
+#    - Technical specifications
+#    - Acceptance criteria
+#    - Test requirements
+# 4. Create a plan file
+# 5. Break into tasks
+# 6. Ask for your approval before implementing
+```
+
+### Useful Prompts
+
+**Review and Analyze**:
+```
+"Review the security spec and tell me what critical risks we're addressing"
+"Compare our accessibility spec with WCAG 2.1 AA requirements"
+"What's the estimated effort for all Phase 4 specs?"
+```
+
+**Planning and Breaking Down**:
+```
+"Break down the accessibility spec into 2-hour tasks"
+"Create a Gantt chart timeline for Phase 4 implementation"
+"What dependencies exist between security, accessibility, and testing specs?"
+```
+
+**Implementation**:
+```
+"Implement the input validation module from the security plan"
+"Write the E2E tests specified in the testing strategy spec"
+"Create the RoomSettings component as described in the security spec"
+```
+
+**Testing and Verification**:
+```
+"Run all tests for the validation module"
+"Verify the security implementation meets all acceptance criteria"
+"Check code coverage for the modules created"
+```
+
+**Documentation**:
+```
+"Update the security spec status to 'Implemented' and add completion date"
+"Add a retrospective section to the spec documenting what we learned"
+"Create a changelog entry for this phase"
+```
+
+### Tips for Best Results
+
+1. **Reference Spec Files Directly**: Always provide the path to the spec/plan/task file
+   - ✅ "Implement `.speckit/specs/05-security-v2.0.md`"
+   - ❌ "Implement the security stuff"
+
+2. **Be Specific About Scope**: Indicate which part to implement
+   - ✅ "Implement Week 1 (Input Validation) from the security plan"
+   - ❌ "Do some security things"
+
+3. **Ask for Verification**: Have Claude verify completion
+   - "After implementing, run tests and confirm all acceptance criteria are met"
+
+4. **Iterate on Specs**: Specs can evolve based on implementation learnings
+   - "Based on what we learned implementing validation, update the spec with additional edge cases"
+
+5. **Use Tasks for Focused Work**: For 1-4 hour chunks
+   - Tasks are perfect for focused implementation sessions
+   - Specs are better for understanding the big picture
+
+### Spec-Driven Development Cycle with Claude
+
+```
+1. YOU: "Create a spec for [feature]"
+   ↓
+2. CLAUDE: Creates spec/plan/tasks, asks for approval
+   ↓
+3. YOU: "Looks good, implement task 001"
+   ↓
+4. CLAUDE: Implements, tests, reports completion
+   ↓
+5. YOU: "Continue with task 002"
+   ↓
+6. CLAUDE: Implements next task
+   ↓
+   ... (repeat until spec complete) ...
+   ↓
+7. CLAUDE: Updates spec status to ✅ Implemented
+```
+
+### Checking Progress
+
+```bash
+# Ask Claude to show status
+You: "Show me the status of all specs in .speckit/specs/"
+
+# Claude will list:
+# ✅ 01-drawing-tools-v1.0.md (Implemented)
+# ✅ 02-shape-tools-v1.0.md (Implemented)
+# ✅ 03-realtime-collaboration-v1.0.md (Implemented)
+# 🔴 05-security-v2.0.md (Not Implemented)
+# 🔴 06-accessibility-v2.0.md (Not Implemented)
+# 🟡 07-testing-strategy-v2.0.md (Partially Implemented)
+```
+
+### Example: Full Security Implementation
+
+```bash
+# Start implementation
+You: "Let's implement Phase 4 Security. Start with the validation module
+      from .speckit/plans/phase4-security-implementation.md"
+
+# Claude implements Week 1
+Claude: "I've created:
+- packages/shared/src/utils/validation.ts (validateShape function)
+- packages/shared/src/utils/validation.test.ts (15 tests, 100% coverage)
+- Installed dompurify dependency
+All tests passing. Ready for Week 2?"
+
+# Continue
+You: "Yes, continue with Week 2 - Room Ownership"
+
+# Claude implements Week 2
+Claude: "I've implemented:
+- Room ownership in backend/room-manager.ts
+- KICK_PEER signaling message
+- RoomSettings.tsx component
+- Integration tests
+All acceptance criteria met. Proceed with Week 3?"
+
+# Complete
+You: "Yes, finish with CSP headers"
+
+# Final update
+Claude: "Phase 4 Security complete!
+- All acceptance criteria met ✅
+- All tests passing ✅
+- Updated spec status to Implemented ✅
+Ready to commit changes?"
+```
+
+---
+
 ## Spec Template
 
 ```markdown
@@ -365,4 +597,4 @@ When contributing new features:
 
 ---
 
-**Last Updated**: 2024-12-13
+**Last Updated**: 2024-12-13 (Added Claude Code integration guide)
